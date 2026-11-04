@@ -10,11 +10,55 @@ Dog Sim2Sim — IsaacGym → MuJoCo
    sudo chmod 666 /dev/input/event*
 """
 import time
+from pathlib import Path
+import sys
+import tempfile
 import mujoco
 import mujoco.viewer
 import numpy as np
 import onnxruntime as ort
 import yaml
+
+
+# mujoco_gui 是 mujoco/ 下的公共组件；直接运行本脚本时需要把其父目录
+# 放入模块搜索路径。
+MUJOCO_DIR = Path(__file__).resolve().parents[1]
+if str(MUJOCO_DIR) not in sys.path:
+    sys.path.insert(0, str(MUJOCO_DIR))
+
+from mujoco_gui import (
+    MapSpec,
+    MotorCommandDelay,
+    RuntimeControl,
+    compose_scene,
+    compute_pd_torques,
+    make_runtime_config,
+    make_standard_robot_cameras,
+    scale_torque_limits,
+    setup_tracking_camera,
+    standard_camera_options,
+    viewer_context,
+)
+
+
+MAP_DIR = MUJOCO_DIR / "mujoco_gui" / "maps"
+MAP_SPECS = {
+    "rc26_track": MapSpec(MAP_DIR / "26rc_track.xml", exclude_bodies=("trunk",)),
+    "race_track": MapSpec(MAP_DIR / "race_track.xml"),
+    "stairs": MapSpec(MAP_DIR / "stairs.xml"),
+    "cross_stairs": MapSpec(MAP_DIR / "cross_stairs.xml"),
+    "cross_slope": MapSpec(MAP_DIR / "cross_slope.xml"),
+    "google_barkour": MapSpec(MAP_DIR / "google_barkour.xml"),
+    "gap_jump": MapSpec(MAP_DIR / "gap_jump.xml"),
+    "hurdles": MapSpec(MAP_DIR / "hurdles.xml"),
+    "suspended_steps": MapSpec(MAP_DIR / "suspended_steps.xml"),
+    "perlin_rough": MapSpec(MAP_DIR / "perlin_rough.xml"),
+    "dynamic_obstacles": MapSpec(MAP_DIR / "dynamic_obstacles.xml"),
+}
+
+# 由 compose_scene 注入 trunk，位置和朝向随机器人运动。
+ROBOT_CAMERAS = make_standard_robot_cameras(prefix="dog")
+CAMERA_OPTIONS = standard_camera_options(prefix="dog")
 
 
 # ============================================================
@@ -60,10 +104,6 @@ def quat_rotate_inverse(q, v):
     b = np.cross(q_vec, v) * q_w * 2.0
     c = q_vec * np.dot(q_vec, v) * 2.0
     return a - b + c
-
-
-def pd_control(target_q, q, kp, target_dq, dq, kd):
-    return (target_q - q) * kp + (target_dq - dq) * kd
 
 
 class ObsHistoryBuffer:
@@ -181,6 +221,7 @@ if _kb_devs:
 GLFW_KEY_R = 82;  GLFW_KEY_F = 70
 GLFW_KEY_Z = 90;  GLFW_KEY_T = 84
 GLFW_KEY_Y = 89;  GLFW_KEY_X = 88
+GLFW_KEY_SPACE = 32
 
 # 全局状态
 height_cmd = 0.25
@@ -203,6 +244,16 @@ def key_callback(keycode):
         print_action_flag = not print_action_flag
     elif keycode == GLFW_KEY_X:
         _pressed_keys.clear()
+    elif keycode == GLFW_KEY_SPACE and "runtime" in globals():
+        runtime.request_push()
+
+    # 原生 viewer 快捷键和浏览器面板保持同步，否则下一仿真步会被面板值覆盖。
+    if "runtime" in globals():
+        if keycode in (GLFW_KEY_R, GLFW_KEY_F, GLFW_KEY_Z):
+            runtime_config["command"]["height"] = height_cmd
+            runtime.sync_height_to_panel()
+        elif keycode == GLFW_KEY_X:
+            runtime.sync_stop_to_panel()
 
 
 def get_commands():
@@ -242,25 +293,106 @@ def build_single_obs(quat_xyzw, omega, joint_q_isaac, joint_dq_isaac,
     return obs
 
 
-def reset_robot(model, data, default_angles_mujoco):
+def reset_robot(model, data, default_angles_mujoco, position=None, quaternion=None):
     mujoco.mj_resetData(model, data)
-    data.qpos[2] = 0.42
-    data.qpos[3:7] = [1, 0, 0, 0]
+    data.qpos[:3] = position if position is not None else [0.0, 0.0, 0.42]
+    data.qpos[3:7] = quaternion if quaternion is not None else [1, 0, 0, 0]
     data.qpos[7:19] = default_angles_mujoco
     data.qvel[:] = 0
     mujoco.mj_forward(model, data)
+
+
+def build_runtime_config(args, kps, kds):
+    """把 Dog 的扁平策略配置适配成 runtime_control 使用的结构。"""
+    map_spawns = {
+        name: {
+            "position": [0.0, 0.0, 0.42],
+            "quaternion": [1.0, 0.0, 0.0, 0.0],
+        }
+        for name in MAP_SPECS
+    }
+    map_spawns["rc26_track"] = {
+        "position": [3.7, -9.0, 0.45],
+        "quaternion": [-0.7071068, 0.0, 0.0, 0.7071068],
+    }
+    map_spawns["google_barkour"] = {
+        "position": [1.0, -1.5, 0.42],
+        "quaternion": [1.0, 0.0, 0.0, 0.0],
+    }
+    map_labels = {
+        "rc26_track": "26RC赛道",
+        "race_track": "竞速赛道",
+        "stairs": "楼梯赛道",
+        "cross_stairs": "交叉楼梯赛道",
+        "cross_slope": "交叉斜坡赛道",
+        "google_barkour": "Google Barkour赛道",
+        "gap_jump": "沟槽跳跃赛道",
+        "hurdles": "跨栏赛道",
+        "suspended_steps": "悬空踏板赛道",
+        "perlin_rough": "Perlin崎岖地形",
+        "dynamic_obstacles": "动态随机障碍赛道",
+    }
+    return make_runtime_config(
+        gui=args.gui,
+        title="Dog MuJoCo 实时调参",
+        maps=map_labels,
+        map_spawns=map_spawns,
+        kp=kps[0],
+        kd=kds[0],
+        torque_limit=TAU_LIMIT_CALF,
+        initial_position=map_spawns["rc26_track"]["position"],
+        initial_quaternion=map_spawns["rc26_track"]["quaternion"],
+        command=(1.0, 1.0, 1.0, 0.25),
+        height_range=(0.2, 0.35),
+        cameras=CAMERA_OPTIONS,
+        port=args.gui_port,
+        tracking_camera={
+            "camera_distance": 2.0,
+            "camera_azimuth": 135.0,
+            "camera_elevation": -25.0,
+        },
+        randomization={
+            "kp": [32.0, 48.0],
+            "kd": [0.8, 1.2],
+            "torque_limit": [28.0, 42.0],
+            "motor_strength": [0.9, 1.1],
+            "motor_delay_ms": [0.0, 15.0],
+            "mass_scale": [0.9, 1.1],
+            "payload_mass": [0.0, 2.0],
+            "friction_scale": [0.5, 1.5],
+            "gravity_z": [-10.3, -9.3],
+        },
+        push={
+            "force_range": [40.0, 100.0],
+            "duration_range": [0.10, 0.25],
+        },
+    )
 
 
 if __name__ == "__main__":
     import argparse
     parser = argparse.ArgumentParser()
 
+    parser.add_argument("--onnx", type=Path)
     parser.add_argument("--no-policy", action="store_true")
+    parser.add_argument(
+        "--gui",
+        action="store_true",
+        help="只启用浏览器实时调参面板（不打开原生 MuJoCo viewer）",
+    )
+    parser.add_argument("--gui-port", type=int, default=8765, help="浏览器面板端口")
     args = parser.parse_args()
+    if not args.no_policy and args.onnx is None:
+        parser.error("使用策略时必须通过 --onnx=/path/to/model.onnx 指定模型")
 
     base = "/home/uwvwko/桌面/HIMLoco-main/himloco_gym"
     config_path = f"/home/uwvwko/桌面/HIMLoco-main/himloco_gym/mujoco/dog/config/dog.yaml"
-    policy_path = f"/home/uwvwko/桌面/HIMLoco-main/himloco_gym/logs/dog_rough/3400_2/model_3400.onnx"
+    policy_path = (
+        str(args.onnx.expanduser().resolve())
+        if args.onnx is not None else None
+    )
+    if policy_path is not None and not Path(policy_path).is_file():
+        raise FileNotFoundError(f"找不到 ONNX 模型: {policy_path}")
     xml_path    = f"/home/uwvwko/桌面/HIMLoco-main/himloco_gym/resources/robots/dog/xml/dog_terrain.xml"
 
     with open(config_path, "r") as f:
@@ -277,6 +409,7 @@ if __name__ == "__main__":
     dof_vel_scale  = config["dof_vel_scale"]
     cmd_scale      = np.array(config["cmd_scale"], dtype=np.float32)
     clip_obs       = config.get("clip_obs", 100.0)
+    runtime_config = build_runtime_config(args, kps, kds)
 
     # 力矩限制: hip/thigh=23.7, calf=35.55 (MuJoCo 顺序)
     tau_limits_mujoco = np.array([
@@ -302,16 +435,41 @@ if __name__ == "__main__":
     print(f"  tau_limits: hip/thigh={TAU_LIMIT_HIP_THIGH}, calf={TAU_LIMIT_CALF}")
     print(f"{'='*60}")
 
-    mj_model = mujoco.MjModel.from_xml_path(xml_path)
+    # 把 Dog 机器人和 mujoco_gui 中的所有地图编译进同一个临时 MJCF，
+    # 后续切图只切换 geom，无需重新加载模型。
+    scene_temp_dir = tempfile.TemporaryDirectory(prefix="dog_mujoco_runtime_")
+    combined_xml = Path(scene_temp_dir.name) / "dog_all_maps.xml"
+    compose_scene(
+        robot_xml=xml_path,
+        map_specs=MAP_SPECS,
+        output_path=combined_xml,
+        robot_body_name="trunk",
+        robot_cameras=ROBOT_CAMERAS,
+    )
+
+    mj_model = mujoco.MjModel.from_xml_path(str(combined_xml))
     mj_model.opt.timestep = simulation_dt
     mj_data = mujoco.MjData(mj_model)
+    runtime = RuntimeControl(
+        runtime_config,
+        map_names=MAP_SPECS,
+        base_body_name="trunk",
+        dynamic_obstacle_map="dynamic_obstacles",
+    )
+    motor_delay = MotorCommandDelay(simulation_dt)
 
     print(f"\n[验证] MuJoCo joint 顺序:")
     for i in range(mj_model.njnt):
         jn = mujoco.mj_id2name(mj_model, mujoco.mjtObj.mjOBJ_JOINT, i)
         if jn: print(f"  [{i}] {jn}")
 
-    reset_robot(mj_model, mj_data, DEFAULT_ANGLES_MUJOCO)
+    reset_robot(
+        mj_model,
+        mj_data,
+        DEFAULT_ANGLES_MUJOCO,
+        runtime_config["simulation"]["initial_position"],
+        runtime_config["simulation"]["initial_quaternion"],
+    )
 
     # 验证: MuJoCo qpos 转换到 Isaac 顺序应该等于 DEFAULT_ANGLES_ISAAC
     q_isaac = mj_data.qpos[7:19][MUJOCO_TO_ISAAC]
@@ -355,30 +513,55 @@ if __name__ == "__main__":
     print(f"  R:蹲下↓ F:站起↑ Z:重置高度(默认 0.25m)")
     print(f"  [按住移动，松手即停] evdev 全局监听, Wayland/X11 通用\n")
 
-    with mujoco.viewer.launch_passive(mj_model, mj_data, key_callback=key_callback) as viewer:
-        # 设置第三人称跟踪相机
-        trunk_id = mujoco.mj_name2id(mj_model, mujoco.mjtObj.mjOBJ_BODY, "trunk")
-        if trunk_id >= 0:
-            viewer.cam.type = mujoco.mjtCamera.mjCAMERA_TRACKING
-            viewer.cam.trackbodyid = trunk_id
-            viewer.cam.distance = 2.0
-            viewer.cam.elevation = -25
-            viewer.cam.azimuth = 135
+    display = viewer_context(
+        args.gui, mj_model, mj_data, key_callback=key_callback
+    )
+    with display as viewer:
+        # 浏览器和原生 viewer 两种显示模式互斥，避免重复渲染拖慢仿真。
+        if not args.gui:
+            setup_tracking_camera(
+                viewer,
+                mj_model,
+                "trunk",
+                distance=2.0,
+                azimuth=135.0,
+                elevation=-25.0,
+            )
 
         start = time.time()
 
         while viewer.is_running() and time.time() - start < simulation_duration:
             step_start = time.time()
 
-            # 获取当前指令 (按住运动，松开停止)
-            cmd = get_commands()
+            # 浏览器和物理键盘共同更新运动指令。未启用 --gui 时保留原有键盘逻辑。
+            if runtime.update_command(_pressed_keys):
+                cmd = np.array([
+                    runtime_config["command"]["linear_x"],
+                    runtime_config["command"]["linear_y"],
+                    runtime_config["command"]["yaw"],
+                ], dtype=np.float32)
+                height_cmd = runtime_config["command"]["height"]
+            else:
+                cmd = get_commands()
+
+            runtime_state = runtime.runtime_control(mj_model, mj_data)
+            if runtime.consume_reset():
+                reset_flag = True
 
             if reset_flag:
-                reset_robot(mj_model, mj_data, DEFAULT_ANGLES_MUJOCO)
+                reset_robot(
+                    mj_model,
+                    mj_data,
+                    DEFAULT_ANGLES_MUJOCO,
+                    runtime_config["simulation"]["initial_position"],
+                    runtime_config["simulation"]["initial_quaternion"],
+                )
                 obs_history.reset()
                 last_action_isaac[:] = 0; action_isaac[:] = 0; count = 0; inference_count = 0
                 print_action_flag = False
-                height_cmd = 0.25
+                height_cmd = runtime_config["command"]["height"]
+                motor_delay.reset()
+                runtime.reset_simulation_state()
                 reset_flag = False
 
             # 读取 MuJoCo 状态
@@ -442,12 +625,28 @@ if __name__ == "__main__":
                 else:
                     target_q_mujoco = DEFAULT_ANGLES_MUJOCO.copy()
 
-            # PD 控制 (MuJoCo 顺序)
-            tau = pd_control(target_q_mujoco, joint_q_mujoco, kps,
-                           np.zeros(NUM_ACTIONS), joint_dq_mujoco, kds)
-            tau = np.clip(tau, -tau_limits_mujoco, tau_limits_mujoco)
+            # PD 控制 (MuJoCo 顺序)。实时 Kp/Kd、电机强度、延迟和力矩上限
+            # 都在真正写入 data.ctrl 前生效。
+            applied_target_q = motor_delay.apply(
+                target_q_mujoco, runtime_state["motor_delay_ms"]
+            )
+            effective_tau_limits = scale_torque_limits(
+                tau_limits_mujoco,
+                runtime_state["torque_limit"],
+                reference_limit=TAU_LIMIT_CALF,
+            )
+            tau = compute_pd_torques(
+                applied_target_q,
+                joint_q_mujoco,
+                joint_dq_mujoco,
+                runtime_state["kp"],
+                runtime_state["kd"],
+                motor_strength=runtime_state["motor_strength"],
+                torque_limit=effective_tau_limits,
+            )
             mj_data.ctrl[:NUM_ACTIONS] = tau
 
+            runtime.apply_external_forces(mj_model, mj_data)
             mujoco.mj_step(mj_model, mj_data)
             count += 1
 
@@ -459,9 +658,12 @@ if __name__ == "__main__":
                       f"grav_z={grav[2]:.3f} "
                       f"act=[{action_isaac.min():.2f},{action_isaac.max():.2f}]")
 
-            viewer.sync()
+            if not args.gui:
+                viewer.sync()
             elapsed = time.time() - step_start
             if simulation_dt - elapsed > 0:
                 time.sleep(simulation_dt - elapsed)
 
+    runtime.close()
+    scene_temp_dir.cleanup()
     print("\n[INFO] 仿真结束")

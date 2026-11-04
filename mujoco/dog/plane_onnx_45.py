@@ -7,6 +7,7 @@ Dog Sim2Sim — IsaacGym → MuJoCo
   → 后两条腿反了! 需要 RL/RR 映射!
 """
 import time
+from pathlib import Path
 import mujoco
 import mujoco.viewer
 import numpy as np
@@ -154,12 +155,20 @@ if __name__ == "__main__":
     import argparse
     parser = argparse.ArgumentParser()
     parser.add_argument("config_file", type=str)
+    parser.add_argument("--onnx", type=Path)
     parser.add_argument("--no-policy", action="store_true")
     args = parser.parse_args()
+    if not args.no_policy and args.onnx is None:
+        parser.error("使用策略时必须通过 --onnx=/path/to/model.onnx 指定模型")
 
     base = "/home/zhy/桌面/IsaacGym_Preview_4_Package/HIMLoco-main/himloco_gym"
     config_path = f"{base}/mujoco/dog/config/{args.config_file}"
-    policy_path = f"/home/zhy/桌面/IsaacGym_Preview_4_Package/HIMLoco-main/himloco_gym/logs/dog_rough/45_2/model_2500.onnx"
+    policy_path = (
+        str(args.onnx.expanduser().resolve())
+        if args.onnx is not None else None
+    )
+    if policy_path is not None and not Path(policy_path).is_file():
+        raise FileNotFoundError(f"找不到 ONNX 模型: {policy_path}")
     xml_path    = f"{base}/resources/robots/dog/xml/dog.xml"
 
     with open(config_path, "r") as f:

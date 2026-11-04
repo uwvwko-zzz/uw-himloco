@@ -1,5 +1,7 @@
 # pt_to_onnx.py
+import argparse
 import os
+from pathlib import Path
 import sys
 import numpy as np
 
@@ -54,12 +56,13 @@ class HIMLocoONNXWrapper(nn.Module):
         return actions
 
 
-def export():
-    # 硬编码模型路径和参数（避免导入 task_registry）
-    MODEL_PATH = "/home/zhy/桌面/IsaacGym_Preview_4_Package/HIMLoco-main/himloco_gym/logs/dog_rough/model_4500.pt"
+def export(model_path):
+    model_path = Path(model_path).expanduser().resolve()
+    if not model_path.is_file():
+        raise FileNotFoundError(f"找不到模型: {model_path}")
     
     # 加载 checkpoint
-    ckpt = torch.load(MODEL_PATH, map_location="cpu")
+    ckpt = torch.load(str(model_path), map_location="cpu")
     
     # 直接创建 HIMActorCritic（使用已知参数）
     policy = HIMActorCritic(
@@ -107,13 +110,12 @@ def export():
         print("✅ Wrapper 输出与原始模型一致!")
 
     # ========== 6. 导出 ONNX ==========
-    output_path = '/home/zhy/桌面/IsaacGym_Preview_4_Package/HIMLoco-main/himloco_gym/logs/dog_rough/model_4500.onnx'
-    os.makedirs(os.path.dirname(output_path), exist_ok=True)
+    output_path = model_path.with_suffix(".onnx")
 
     torch.onnx.export(
         wrapper,
         dummy_obs,
-        output_path,
+        str(output_path),
         export_params=True,
         opset_version=12,
         input_names=["obs_history"],
@@ -131,7 +133,7 @@ def export():
     try:
         import onnxruntime as ort
 
-        sess = ort.InferenceSession(output_path)
+        sess = ort.InferenceSession(str(output_path))
         input_name = sess.get_inputs()[0].name
         output_name = sess.get_outputs()[0].name
 
@@ -169,4 +171,6 @@ def export():
 
 
 if __name__ == "__main__":
-    export()
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--model", required=True, type=Path)
+    export(parser.parse_args().model)

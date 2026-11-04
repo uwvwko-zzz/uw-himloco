@@ -1,3 +1,9 @@
 Sun Jun 14 22:54:00 2026
 ERROR: could not create window
 
+Mon Oct 12 11:00:25 2026
+ERROR: could not initialize GLFW
+
+WARNING Mon Oct 12 15:37:54 2026: Attach conflict when attaching 'all_test6' to 'mjlab scene', policy is 'warning'
+timestep: parent has 0.002 (default), child has 0.005, keeping parent value
+

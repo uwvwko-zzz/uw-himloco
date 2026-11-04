@@ -4,6 +4,7 @@
 import argparse
 import math
 from pathlib import Path
+import sys
 import threading
 import time
 
@@ -13,6 +14,13 @@ import yaml
 
 
 SCRIPT_DIR = Path(__file__).resolve().parent
+MUJOCO_TOOLS_DIR = SCRIPT_DIR.parent
+if str(MUJOCO_TOOLS_DIR) not in sys.path:
+    sys.path.insert(0, str(MUJOCO_TOOLS_DIR))
+
+from mujoco_gui import MotorCommandDelay, compute_pd_torques  # noqa: E402
+
+
 EXPECTED_JOINTS = (
     "FL_hip_joint",
     "FL_thigh_joint",
@@ -122,7 +130,7 @@ class KeyboardController:
             pressed = self.pressed.copy()
         command = self.config["command"]
         command["linear_x"] = (
-            1.0 if "w" in pressed else -1.0 if "s" in pressed else 0.0
+            1.5 if "w" in pressed else -1.5 if "s" in pressed else 0.0
         )
         command["linear_y"] = (
             1.0 if "a" in pressed else -1.0 if "d" in pressed else 0.0
@@ -374,6 +382,8 @@ def simulate(
     viewer,
     policy=None,
     keyboard=None,
+    camera_update=None,
+    run_forever=False,
 ):
     kp = float(config["control"]["kp"])
     kd = float(config["control"]["kd"])
@@ -388,8 +398,9 @@ def simulate(
     max_joint_error = 0.0
 
     decimation = int(config["control"]["decimation"])
+    target_history = MotorCommandDelay(model.opt.timestep)
     step = 0
-    while viewer is not None or step < steps:
+    while run_forever or viewer is not None or step < steps:
         if viewer is not None and not viewer.is_running():
             break
         step_start = time.perf_counter()
@@ -399,14 +410,44 @@ def simulate(
                 targets = set_initial_state(
                     model, data, config, qpos_adr
                 )
+                reset_simulation_state = getattr(
+                    keyboard, "reset_simulation_state", None
+                )
+                if reset_simulation_state is not None:
+                    reset_simulation_state()
                 if policy is not None:
                     policy.reset()
+                target_history.reset()
+            apply_external_forces = getattr(
+                keyboard, "apply_external_forces", None
+            )
+            if apply_external_forces is not None:
+                apply_external_forces(model, data)
         if policy is not None and step % decimation == 0:
             targets = policy.infer(data, qpos_adr, dof_adr)
+        runtime_control = getattr(keyboard, "runtime_control", None)
+        motor_strength = 1.0
+        motor_delay_ms = 0.0
+        if runtime_control is not None:
+            runtime = runtime_control(model, data)
+            kp = runtime["kp"]
+            kd = runtime["kd"]
+            torque_limit = runtime["torque_limit"]
+            motor_strength = runtime["motor_strength"]
+            motor_delay_ms = runtime["motor_delay_ms"]
+        applied_targets = target_history.apply(targets, motor_delay_ms)
         positions = data.qpos[qpos_adr]
         velocities = data.qvel[dof_adr]
-        torques = kp * (targets - positions) - kd * velocities
-        data.ctrl[:] = np.clip(torques, -torque_limit, torque_limit)
+        torques = compute_pd_torques(
+            applied_targets,
+            positions,
+            velocities,
+            kp,
+            kd,
+            motor_strength=motor_strength,
+            torque_limit=torque_limit,
+        )
+        data.ctrl[:] = torques
         mujoco.mj_step(model, data)
 
         if not (
@@ -430,7 +471,15 @@ def simulate(
         )
 
         if viewer is not None:
+            if camera_update is not None:
+                camera_update(viewer, model, data, keyboard)
             viewer.sync()
+            remaining = model.opt.timestep - (
+                time.perf_counter() - step_start
+            )
+            if remaining > 0:
+                time.sleep(remaining)
+        elif run_forever:
             remaining = model.opt.timestep - (
                 time.perf_counter() - step_start
             )
@@ -476,7 +525,13 @@ def print_report(model, report):
     print("状态有限性:          PASS（无 NaN/Inf）")
 
 
-def main(default_config=None, model_override=None):
+def main(
+    default_config=None,
+    model_override=None,
+    keyboard_cls=KeyboardController,
+    camera_update=None,
+    setup_viewer=None,
+):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
         "--config",
@@ -497,9 +552,15 @@ def main(default_config=None, model_override=None):
     parser.add_argument(
         "--headless", action="store_true", help="不打开 MuJoCo viewer"
     )
+    parser.add_argument(
+        "--gui",
+        action="store_true",
+        help="启动并自动打开浏览器实时调参面板（terrain 播放器）",
+    )
     args = parser.parse_args()
 
     config = load_config(args.config.resolve())
+    config["_runtime_gui"] = bool(args.gui)
     model_path = (
         Path(model_override).resolve()
         if model_override is not None
@@ -555,14 +616,38 @@ def main(default_config=None, model_override=None):
             policy,
             None,
         )
+    elif args.gui:
+        keyboard = keyboard_cls(config)
+        print("\n=== 浏览器控制 ===")
+        print("W/S: 前后，A/D: 左右，Q/E: 转向")
+        print("参数、推力、重置和急停均可在浏览器页面操作")
+        print("终端按 Ctrl+C 退出\n")
+        report = simulate(
+            model,
+            data,
+            config,
+            targets,
+            qpos_adr,
+            dof_adr,
+            duration,
+            None,
+            policy,
+            keyboard,
+            None,
+            run_forever=args.duration is None,
+        )
     else:
         from mujoco import viewer as mj_viewer
 
-        keyboard = KeyboardController(config)
+        keyboard = keyboard_cls(config)
         print("\n=== 键盘控制 ===")
         print("方向键/W/S: 前后，方向键/A/D: 左右，Q/E: 转向")
         print("R/F: 降低/升高目标高度，Z: 重置高度")
-        print("T: 重置机器人，X: 紧急停止；移动键松开即停\n")
+        print("T: 重置机器人，X: 紧急停止；移动键松开即停")
+        extra_help = getattr(keyboard, "help_text", None)
+        if extra_help:
+            print(extra_help)
+        print()
         with mj_viewer.launch_passive(
             model, data, key_callback=keyboard.key_callback
         ) as viewer:
@@ -575,6 +660,8 @@ def main(default_config=None, model_override=None):
             if base_id >= 0:
                 viewer.cam.type = mujoco.mjtCamera.mjCAMERA_TRACKING
                 viewer.cam.trackbodyid = base_id
+            if setup_viewer is not None:
+                setup_viewer(viewer, model, data, keyboard)
             report = simulate(
                 model,
                 data,
@@ -586,6 +673,7 @@ def main(default_config=None, model_override=None):
                 viewer,
                 policy,
                 keyboard,
+                camera_update,
             )
 
     print_report(model, report)

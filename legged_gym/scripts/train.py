@@ -34,7 +34,7 @@
 
 # import isaacgym
 # from legged_gym.envs import *
-# from legged_gym.utils import get_args, task_registry
+# from legged_gym.ten_f_compat.utils import get_args, task_registry
 # import torch
 import os
 import numpy as np
@@ -48,6 +48,16 @@ script_dir = os.path.dirname(os.path.abspath(__file__))
 project_root = os.path.abspath(os.path.join(script_dir, '../..'))
 sys.path.insert(0, project_root)
 
+# Preserve the old 10f entry point; other tasks use the server training runners.
+if __name__ == '__main__':
+    _task = next((a.split('=', 1)[1] for a in sys.argv[1:] if a.startswith('--task=')), None)
+    if _task is None and '--task' in sys.argv:
+        _task = sys.argv[sys.argv.index('--task') + 1]
+    if _task != '10f':
+        import runpy
+        runpy.run_path(os.path.join(project_root, 'train.py'), run_name='__main__')
+        raise SystemExit(0)
+
 """
  legged_gym.envs：包含各种机器人环境。
  get_args：解析命令行参数（如 --task, --headless 等）。
@@ -58,7 +68,7 @@ sys.path.insert(0, project_root)
 
 
 from legged_gym.envs import *
-from legged_gym.utils import get_args, task_registry
+from legged_gym.ten_f_compat.utils import get_args, task_registry
 
 def train(args, headless=True):
     # args.headless = headless

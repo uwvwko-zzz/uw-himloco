@@ -9,6 +9,7 @@ HIMLoco ONNX + MuJoCo 部署脚本 (修正版)
 """
 
 import time
+from pathlib import Path
 import mujoco
 import mujoco.viewer
 import numpy as np
@@ -209,12 +210,20 @@ if __name__ == "__main__":
     import argparse
     parser = argparse.ArgumentParser(description="HIMLoco ONNX + MuJoCo Deploy")
     parser.add_argument("config_file", type=str, help="YAML 配置文件名")
+    parser.add_argument("--onnx", type=Path)
     parser.add_argument("--no-policy", action="store_true")
     args = parser.parse_args()
+    if not args.no_policy and args.onnx is None:
+        parser.error("使用策略时必须通过 --onnx=/path/to/model.onnx 指定模型")
 
     # ==================== 路径 ====================
     config_path = f"/home/extra/zhy/桌面/IsaacGym_Preview_4_Package/HIMLoco-main/himloco_gym/mujoco/go1/config/{args.config_file}"
-    policy_path = "/home/extra/zhy/桌面/IsaacGym_Preview_4_Package/HIMLoco-main/himloco_gym/logs/rough_go1/good/model_10000.onnx"
+    policy_path = (
+        str(args.onnx.expanduser().resolve())
+        if args.onnx is not None else None
+    )
+    if policy_path is not None and not Path(policy_path).is_file():
+        raise FileNotFoundError(f"找不到 ONNX 模型: {policy_path}")
     xml_path    = "/home/extra/zhy/桌面/IsaacGym_Preview_4_Package/HIMLoco-main/himloco_gym/resources/robots/go1/xml/go1.xml"
 
     # ==================== 加载配置 ====================

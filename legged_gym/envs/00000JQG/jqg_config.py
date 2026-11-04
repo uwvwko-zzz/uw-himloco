@@ -34,8 +34,8 @@ class JQGRoughCfg(LeggedRobotCfg):
 
     class control(LeggedRobotCfg.control):
         control_type = "P"
-        stiffness = {"joint": 100.0}
-        damping = {"joint": 2.5}
+        stiffness = {"joint": 120.0}
+        damping = {"joint": 3.0}
 
         # target_angle = action_scale * action + default_joint_angle
         action_scale = 0.25
@@ -63,19 +63,31 @@ class JQGRoughCfg(LeggedRobotCfg):
             "00000JQG/urdf/00000JQG.urdf"
         )
         name = "00000JQG"
-        foot_name = "foot"
+        foot_name = "calf"
 
-        # 四个 foot_Link 通过 fixed joint 与小腿连接。必须保留这些刚体，
-        # 否则 Isaac Gym 会将其合并进 calf，导致 feet_indices 为空。
-        collapse_fixed_joints = False
+        # foot_Link 是 fixed joint，collapse 合并进 calf 后由 calf 作足端。
+        collapse_fixed_joints = True
 
-        penalize_contacts_on = ["thigh", "calf", "base"]
+        penalize_contacts_on = ["thigh", "base"]
         terminate_after_contacts_on = ["base"]
-        privileged_contacts_on = ["base", "thigh", "calf"]
+        privileged_contacts_on = ["base", "thigh"]
 
         # 1：关闭自碰撞；0：启用自碰撞。
         self_collisions = 1
         flip_visual_attachments = False
+
+    class domain_rand(LeggedRobotCfg.domain_rand):
+        # 使用按秒计时的随机外力/外力矩，关闭旧的速度瞬移和单步随机力。
+        push_robots = False
+        disturbance = False
+        randomize_external_disturbance = True
+        external_force_range = [30.0, 100.0]
+        external_torque_range = [5.0, 30.0]
+        external_disturbance_interval_s = [3.0, 8.0]
+        external_disturbance_duration_s = [0.10, 0.30]
+        external_disturbance_recovery_s = 2.0
+        external_disturbance_curriculum_steps = 200000
+        external_disturbance_initial_scale = 0.25
 
     class rewards(LeggedRobotCfg.rewards):
         only_positive_rewards = False
@@ -83,7 +95,7 @@ class JQGRoughCfg(LeggedRobotCfg):
 
         soft_dof_pos_limit = 1.0
         soft_dof_vel_limit = 1.0
-        soft_torque_limit = 1.0
+        soft_torque_limit = 0.9
 
         base_height_target = 0.45
         height_tracking_sigma = 0.05
@@ -92,11 +104,11 @@ class JQGRoughCfg(LeggedRobotCfg):
 
         class scales(LeggedRobotCfg.rewards.scales):
             termination = -0.0
-            tracking_lin_vel = 1.5
-            tracking_ang_vel = 0.8
+            tracking_lin_vel = 2.0
+            tracking_ang_vel = 1.0
             lin_vel_z = -1.0
             ang_vel_xy = -0.05
-            orientation = -0.0
+            orientation = -0.2
 
             dof_acc = -2.5e-7
             joint_power = -2e-5
@@ -105,7 +117,7 @@ class JQGRoughCfg(LeggedRobotCfg):
             action_rate = -0.01
             feet_air_time = 1.0
 
-            collision = -0.0
+            collision = -0.5
             feet_stumble = -0.0
             smoothness = -0.02
 
@@ -117,11 +129,12 @@ class JQGRoughCfg(LeggedRobotCfg):
             hip_mirror_symmetry = -0.2
             default_pos_linear = -0.05
 
-            torques = -0.0
+            torques = -2.5e-6
             dof_vel = -0.0
             dof_pos_limits = 0.0
             dof_vel_limits = 0.0
-            torque_limits = 0.0
+            torque_limits = -0.01
+            disturbance_recovery = 1.0
 
 
 class JQGRoughCfgPPO(LeggedRobotCfgPPO):

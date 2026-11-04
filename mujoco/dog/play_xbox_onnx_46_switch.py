@@ -17,6 +17,7 @@ Dog Sim2Sim — IsaacGym → MuJoCo + 模型热切换
 """
 import time
 import os
+from pathlib import Path
 import mujoco
 import mujoco.viewer
 import numpy as np
@@ -415,8 +416,11 @@ if __name__ == "__main__":
     import argparse
     parser = argparse.ArgumentParser(description="Dog Sim2Sim with model hot-switching")
     parser.add_argument("config_file", type=str, help="YAML 配置文件名 (在 config/ 目录下)")
+    parser.add_argument("--onnx", type=Path, help="指定单个 ONNX 模型；提供后不读取 YAML models")
     parser.add_argument("--no-policy", action="store_true", help="不加载策略, 仅保持默认站姿")
     args = parser.parse_args()
+    if not args.no_policy and args.onnx is None:
+        parser.error("使用策略时必须通过 --onnx=/path/to/model.onnx 指定模型")
 
     base = "/home/zhy/桌面/IsaacGym_Preview_4_Package/HIMLoco-main/himloco_gym"
     config_path = f"{base}/mujoco/dog/config/{args.config_file}"
@@ -463,12 +467,23 @@ if __name__ == "__main__":
     # ==========================
     model_manager = None
     if not args.no_policy:
-        model_list = config.get("models", [])
-        if not model_list:
-            print("[ERROR] YAML 中没有 models 列表! 请检查配置文件.")
-            exit(1)
-
-        default_idx = config.get("default_model_index", 0)
+        onnx_path = args.onnx.expanduser().resolve()
+        if not onnx_path.is_file():
+            raise FileNotFoundError(f"找不到 ONNX 模型: {onnx_path}")
+        probe = ort.InferenceSession(
+            str(onnx_path), providers=['CPUExecutionProvider']
+        )
+        history_size = probe.get_inputs()[0].shape[-1]
+        if not isinstance(history_size, int) or history_size % HISTORY_LEN:
+            raise ValueError(
+                f"无法从 ONNX 输入维度推断单步观测: {history_size}"
+            )
+        model_list = [{
+            "name": onnx_path.stem,
+            "path": str(onnx_path),
+            "obs_dim": history_size // HISTORY_LEN,
+        }]
+        default_idx = 0
 
         # 打印模型列表
         print(f"\n{'='*60}")

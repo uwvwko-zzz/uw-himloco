@@ -6,8 +6,8 @@ simulation:
   initial_height: 0.45
 
 control:
-  kp: 100.0
-  kd: 2.5
+  kp: 120.0
+  kd: 3.0
   torque_limit: 150.0
   velocity_limit: 15.71
   decimation: 4

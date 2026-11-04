@@ -688,7 +688,11 @@ def play(args):
     )
     
     # === 手动指定完整路径加载（关键修复）===
-    policy_path = "/home/zhy/桌面/IsaacGym_Preview_4_Package/HIMLoco-main/himloco_gym/logs/dog_rough/45_4/model_4500.pt"
+    if not args.model:
+        raise ValueError("请通过 --model=/path/to/model.pt 指定策略模型")
+    policy_path = os.path.abspath(os.path.expanduser(args.model))
+    if not os.path.isfile(policy_path):
+        raise FileNotFoundError(f"找不到策略模型: {policy_path}")
     print(f"[INFO] Loading policy from: {policy_path}")
     
     # 直接调用 runner.load() 传入完整路径

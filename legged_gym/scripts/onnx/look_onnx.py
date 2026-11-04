@@ -1,7 +1,16 @@
+import argparse
+from pathlib import Path
+
 import onnx
 
 # 加载模型
-model = onnx.load('/home/extra/zhy/桌面/IsaacGym_Preview_4_Package/HIMLoco-main/himloco_gym/logs/rough_go1/good/model_10000.onnx')
+parser = argparse.ArgumentParser()
+parser.add_argument("--onnx", required=True, type=Path)
+args = parser.parse_args()
+onnx_path = args.onnx.expanduser().resolve()
+if not onnx_path.is_file():
+    raise FileNotFoundError(f"找不到 ONNX 模型: {onnx_path}")
+model = onnx.load(str(onnx_path))
 
 # 查看基本信息
 print("="*60)

@@ -1,0 +1,186 @@
+<?xml version='1.0' encoding='utf-8'?>
+<mujoco model="10">
+  <compiler angle="radian" meshdir="../../resources/robots/10f/meshes" />
+  <size njmax="500" nconmax="100" />
+  <option gravity="0 0 -9.81" iterations="50" solver="Newton" timestep="0.005" />
+  <default>
+    <geom contype="1" conaffinity="1" friction="1 0.005 0.0001" margin="0.001" group="0" />
+    <light castshadow="false" diffuse="1 1 1" />
+    <joint damping="0" armature="0" frictionloss="0" />
+    <camera fovy="60" />
+  </default>
+  <asset>
+    <texture type="skybox" builtin="gradient" rgb1="1.0 1.0 1.0" rgb2="0.6 0.8 1.0" width="512" height="512" />
+    <texture name="plane" type="2d" builtin="flat" rgb1="1 1 1" rgb2="1 1 1" width="512" height="512" mark="cross" markrgb="0 0 0" />
+    <material name="plane" reflectance="0.0" texture="plane" texrepeat="3 3" texuniform="true" />
+    <mesh name="BASE" file="BASE.STL" />
+    <mesh name="LF_HIP2" file="LF_HIP2.STL" />
+    <mesh name="LF_THIGH2" file="LF_THIGH2.STL" />
+    <mesh name="LF_CALF2" file="LF_CALF2.STL" />
+    <mesh name="LF_FOOT2" file="LF_FOOT2.STL" />
+    <mesh name="RF_HIP2" file="RF_HIP2.STL" />
+    <mesh name="RF_THIGH2" file="RF_THIGH2.STL" />
+    <mesh name="RF_CALF2" file="RF_CALF2.STL" />
+    <mesh name="RF_FOOT2" file="RF_FOOT2.STL" />
+    <mesh name="LB_HIP2" file="LB_HIP2.STL" />
+    <mesh name="LB_THIGH2" file="LB_THIGH2.STL" />
+    <mesh name="LB_CALF2" file="LB_CALF2.STL" />
+    <mesh name="LB_FOOT2" file="LB_FOOT2.STL" />
+    <mesh name="RB_HIP2" file="RB_HIP2.STL" />
+    <mesh name="RB_THIGH2" file="RB_THIGH2.STL" />
+    <mesh name="RB_CALF2" file="RB_CALF2.STL" />
+    <mesh name="RB_FOOT2" file="RB_FOOT2.STL" />
+  </asset>
+  <visual>
+    <rgba com="0.502 1.0 0 0.5" contactforce="0.98 0.4 0.4 0.7" contactpoint="1.0 1.0 0.6 0.4" />
+    <scale com="0.2" forcewidth="0.035" contactwidth="0.10" contactheight="0.04" />
+  </visual>
+  <worldbody>
+    <light directional="true" diffuse=".8 .8 .8" pos="0 0 10" dir="0 0 -10" />
+    <camera name="track" mode="trackcom" pos="0 -1.3 1.6" xyaxes="1 0 0 0 0.707 0.707" />
+    <geom name="floor" type="plane" conaffinity="1" condim="3" contype="1" rgba="0.8 0.85 0.9 1" material="plane" pos="0 0 0" size="0 0 1" />
+    <body name="BASE" pos="0 0 0.42">
+      <joint type="free" />
+      <inertial pos="-1.0779e-06 -9.4818e-09 -0.013033" mass="17.626" fullinertia="0.11174 0.1297 0.18371 3.0246E-10 4.9451E-06 -2.9359E-09" />
+      <geom type="mesh" mesh="BASE" contype="0" conaffinity="0" group="1" rgba="0.89804 0.91765 0.92941 1" />
+      <geom type="box" size="0.18 0.09 0.06" pos="0 0 0.005" rgba="0.5 0.5 0.5 0" />
+      <body name="LF_HIP2" pos="0.27 0.06465 0">
+        <joint name="FL_hip_joint" pos="0 0 0" axis="-1 0 0" range="-0.87 0.87" actuatorfrcrange="-120.0 120.0" />
+        <inertial pos="-0.00872158 0.00648758 -0.000213304" mass="1.8329709277681" fullinertia="0.00253788372181476 0.00434446464030983 0.00249583869327293 -0.000163293904489853 5.57157701096243E-06 -9.23780981660353E-07" />
+        <geom type="mesh" mesh="LF_HIP2" contype="0" conaffinity="0" group="1" rgba="0.529411764705882 0.549019607843137 0.549019607843137 1" />
+        <geom type="cylinder" size="0.055 0.02" pos="-0.009 0 0" quat="0.707107 0.707107 0 0" rgba="0.5 0.5 0.5 0" />
+        <body name="LF_THIGH2" pos="0 0.12735 0">
+          <joint name="FL_thigh_joint" pos="0 0 0" axis="0 -1 0" range="-3.490658503988659 1.8151424220741028" actuatorfrcrange="-120.0 120.0" />
+          <inertial pos="-0.00591694 -0.0309725 -0.0342282" mass="2.86965613677508" fullinertia="0.00976796006035501 0.0114107290399359 0.00298044920298194 9.60086543755814E-06 -0.000427354347923647 1.05630967712917E-05" />
+          <geom type="mesh" mesh="LF_THIGH2" contype="0" conaffinity="0" group="1" rgba="0.898039215686275 0.917647058823529 0.929411764705882 1" />
+          <geom type="box" size="0.0275 0.0175 0.08" pos="-0.025 0 -0.13" rgba="0.5 0.5 0.5 0" />
+          <body name="LF_CALF2" pos="0 0 -0.22">
+            <joint name="FL_calf_joint" pos="0 0 0" axis="0 -1 0" range="0.09 2.44" actuatorfrcrange="-120.0 120.0" />
+            <inertial pos="0.00190652 1.8026e-06 -0.169457" mass="0.931708791651897" fullinertia="0.00777397941935675 0.00781526941342473 0.000286675028550875 3.20198858686147E-09 -8.91089536525193E-05 -2.84602818424228E-07" />
+            <geom type="mesh" mesh="LF_CALF2" contype="0" conaffinity="0" group="1" rgba="0.898039215686275 0.917647058823529 0.929411764705882 1" />
+            <geom type="cylinder" size="0.014 0.1125" pos="-0.005 0 -0.13" rgba="0.5 0.5 0.5 0" />
+            <body name="LF_FOOT2" pos="0 0 -0.2755">
+              <inertial pos="0 0 -0.00980738" mass="0.0384994718156952" diaginertia="6.97398445035666E-06 6.97398445035666E-06 1.08274034551051E-05" />
+              <geom type="mesh" mesh="LF_FOOT2" contype="0" conaffinity="0" group="1" rgba="0.298039215686275 0.298039215686275 0.298039215686275 1" />
+              <geom type="sphere" size="0.0265" rgba="0.5 0.5 0.5 0" />
+            </body>
+          </body>
+        </body>
+      </body>
+      <body name="RF_HIP2" pos="0.27 -0.06465 0">
+        <joint name="FR_hip_joint" pos="0 0 0" axis="-1 0 0" range="-0.87 0.87" actuatorfrcrange="-120.0 120.0" />
+        <inertial pos="-0.00872158 -0.00648758 -0.000213304" mass="1.8329713881116" fullinertia="0.00253788406033249 0.00434446510685876 0.00249583911723847 0.000163293953286533 5.57163642796969E-06 9.23720609792446E-07" />
+        <geom type="mesh" mesh="RF_HIP2" contype="0" conaffinity="0" group="1" rgba="0.529411764705882 0.549019607843137 0.549019607843137 1" />
+        <geom type="cylinder" size="0.055 0.02" pos="-0.009 0 0" quat="0.707107 0.707107 0 0" rgba="0.5 0.5 0.5 0" />
+        <body name="RF_THIGH2" pos="0 -0.12735 0">
+          <joint name="FR_thigh_joint" pos="0 0 0" axis="0 1 0" range="-1.8151424220741028 3.490658503988659" actuatorfrcrange="-120.0 120.0" />
+          <inertial pos="-0.00591693 0.0309725 -0.0342282" mass="2.86965657881193" fullinertia="0.00976796044250766 0.0114107294947987 0.00298044957386876 -9.60079813255395E-06 -0.000427354424833181 -1.05630787855463E-05" />
+          <geom type="mesh" mesh="RF_THIGH2" contype="0" conaffinity="0" group="1" rgba="0.898039215686275 0.917647058823529 0.929411764705882 1" />
+          <geom type="box" size="0.0275 0.0175 0.08" pos="-0.025 0 -0.13" rgba="0.5 0.5 0.5 0" />
+          <body name="RF_CALF2" pos="0 0 -0.22">
+            <joint name="FR_calf_joint" pos="0 0 0" axis="0 1 0" range="-2.44 -0.09" actuatorfrcrange="-120.0 120.0" />
+            <inertial pos="0.00190652 -1.8026e-06 -0.169457" mass="0.931708791651374" fullinertia="0.00777397941934635 0.00781526941341436 0.000286675028550828 -3.20198856332486E-09 -8.91089536524983E-05 2.84602815759468E-07" />
+            <geom type="mesh" mesh="RF_CALF2" contype="0" conaffinity="0" group="1" rgba="0.898039215686275 0.917647058823529 0.929411764705882 1" />
+            <geom type="cylinder" size="0.014 0.1125" pos="-0.005 0 -0.13" rgba="0.5 0.5 0.5 0" />
+            <body name="RF_FOOT2" pos="0 0 -0.2755">
+              <inertial pos="0 0 -0.00980738" mass="0.0384994718156953" diaginertia="6.97398445035668E-06 6.97398445035668E-06 1.08274034551051E-05" />
+              <geom type="mesh" mesh="RF_FOOT2" contype="0" conaffinity="0" group="1" rgba="0.298039215686275 0.298039215686275 0.298039215686275 1" />
+              <geom type="sphere" size="0.0265" rgba="0.5 0.5 0.5 0" />
+            </body>
+          </body>
+        </body>
+      </body>
+      <body name="LB_HIP2" pos="-0.27 0.06465 0">
+        <joint name="RL_hip_joint" pos="0 0 0" axis="1 0 0" range="-0.87 0.87" actuatorfrcrange="-120.0 120.0" />
+        <inertial pos="0.00856549 0.00648758 0.000267112" mass="1.83297093637028" fullinertia="0.00253051986464497 0.00434446466415314 0.00250320257716892 0.000162407880749304 4.56393806790728E-06 1.80312468440007E-06" />
+        <geom type="mesh" mesh="LB_HIP2" contype="0" conaffinity="0" group="1" rgba="0.529411764705882 0.549019607843137 0.549019607843137 1" />
+        <geom type="cylinder" size="0.055 0.02" pos="0.009 0 0" quat="0.707107 0.707107 0 0" rgba="0.5 0.5 0.5 0" />
+        <body name="LB_THIGH2" pos="0 0.12735 0">
+          <joint name="RL_htigh_joint" pos="0 0 0" axis="0 -1 0" range="-4.747295565424577 0.5585053606381855" actuatorfrcrange="-120.0 120.0" />
+          <inertial pos="-0.00591164 -0.0309725 -0.0342209" mass="2.86965613461357" fullinertia="0.00976274104030012 0.0114107290385837 0.00298566822075979 8.7878156340342E-06 -0.000429050110598485 9.44403045715954E-06" />
+          <geom type="mesh" mesh="LB_THIGH2" contype="0" conaffinity="0" group="1" rgba="0.898039215686275 0.917647058823529 0.929411764705882 1" />
+          <geom type="box" size="0.0275 0.0175 0.08" pos="-0.025 0 -0.13" rgba="0.5 0.5 0.5 0" />
+          <body name="LB_CALF2" pos="0 0 -0.22">
+            <joint name="RL_calf_joint" pos="0 0 0" axis="0 -1 0" range="0.09 2.44" actuatorfrcrange="-120.0 120.0" />
+            <inertial pos="0.00190652 1.8026e-06 -0.169457" mass="0.931708791651823" fullinertia="0.00777397941935451 0.00781526941342234 0.000286675028550727 3.20198866824265E-09 -8.91089536470214E-05 -2.84602809375836E-07" />
+            <geom type="mesh" mesh="LB_CALF2" contype="0" conaffinity="0" group="1" rgba="0.898039215686275 0.917647058823529 0.929411764705882 1" />
+            <geom type="cylinder" size="0.014 0.1125" pos="-0.005 0 -0.13" rgba="0.5 0.5 0.5 0" />
+            <body name="LB_FOOT2" pos="0 0 -0.2755">
+              <inertial pos="0 0 -0.00980738" mass="0.0384994718156952" diaginertia="6.97398445035666E-06 6.97398445035666E-06 1.08274034551051E-05" />
+              <geom type="mesh" mesh="LB_FOOT2" contype="0" conaffinity="0" group="1" rgba="0.298039215686275 0.298039215686275 0.298039215686275 1" />
+              <geom type="sphere" size="0.0265" rgba="0.5 0.5 0.5 0" />
+            </body>
+          </body>
+        </body>
+      </body>
+      <body name="RB_HIP2" pos="-0.27 -0.06465 0">
+        <joint name="RR_hip_joint" pos="0 0 0" axis="1 0 0" range="-0.87 0.87" actuatorfrcrange="-120.0 120.0" />
+        <inertial pos="0.00856549 -0.00648758 0.000267114" mass="1.83297139596356" fullinertia="0.00253052017641759 0.00434446513019158 0.00250320302749145 -0.000162407946825431 4.56391752302377E-06 -1.80310412275743E-06" />
+        <geom type="mesh" mesh="RB_HIP2" contype="0" conaffinity="0" group="1" rgba="0.529411764705882 0.549019607843137 0.549019607843137 1" />
+        <geom type="cylinder" size="0.055 0.02" pos="0.009 0 0" quat="0.707107 0.707107 0 0" rgba="0.5 0.5 0.5 0" />
+        <body name="RB_THIGH2" pos="0 -0.12735 0">
+          <joint name="RR_thigh_joint" pos="0 0 0" axis="0 1 0" range="-0.5585053606381855 4.747295565424577" actuatorfrcrange="-120.0 120.0" />
+          <inertial pos="-0.00591164 0.0309725 -0.0342209" mass="2.8696565943926" fullinertia="0.00976274143320943 0.011410729507296 0.00298566860592175 -8.78774697835527E-06 -0.000429050187197224 -9.44400976658479E-06" />
+          <geom type="mesh" mesh="RB_THIGH2" contype="0" conaffinity="0" group="1" rgba="0.898039215686275 0.917647058823529 0.929411764705882 1" />
+          <geom type="box" size="0.0275 0.0175 0.08" pos="-0.025 0 -0.13" rgba="0.5 0.5 0.5 0" />
+          <body name="RB_CALF2" pos="0 0 -0.22">
+            <joint name="RR_calf_joint" pos="0 0 0" axis="0 1 0" range="-2.44 -0.09" actuatorfrcrange="-120.0 120.0" />
+            <inertial pos="0.00190652 -1.8026e-06 -0.169457" mass="0.931708791651381" fullinertia="0.00777397941934651 0.00781526941341438 0.000286675028550686 -3.20198850912745E-09 -8.91089536469121E-05 2.84602820710868E-07" />
+            <geom type="mesh" mesh="RB_CALF2" contype="0" conaffinity="0" group="1" rgba="0.898039215686275 0.917647058823529 0.929411764705882 1" />
+            <geom type="cylinder" size="0.014 0.1125" pos="-0.005 0 -0.13" rgba="0.5 0.5 0.5 0" />
+            <body name="RB_FOOT2" pos="0 0 -0.2755">
+              <inertial pos="0 0 -0.00980738" mass="0.0384994718156952" diaginertia="6.97398445035666E-06 6.97398445035666E-06 1.08274034551051E-05" />
+              <geom type="mesh" mesh="RB_FOOT2" contype="0" conaffinity="0" group="1" rgba="0.298039215686275 0.298039215686275 0.298039215686275 1" />
+              <geom type="sphere" size="0.0265" rgba="0.5 0.5 0.5 0" />
+            </body>
+          </body>
+        </body>
+      </body>
+      <site name="imu" pos="0 0 0" />
+    </body>
+  </worldbody>
+  <actuator>
+    <motor name="FL_hip" gear="1" joint="FL_hip_joint" ctrlrange="-120.0 120.0" ctrllimited="true" />
+    <motor name="FL_thigh" gear="1" joint="FL_thigh_joint" ctrlrange="-120.0 120.0" ctrllimited="true" />
+    <motor name="FL_calf" gear="1" joint="FL_calf_joint" ctrlrange="-120.0 120.0" ctrllimited="true" />
+    <motor name="FR_hip" gear="1" joint="FR_hip_joint" ctrlrange="-120.0 120.0" ctrllimited="true" />
+    <motor name="FR_thigh" gear="1" joint="FR_thigh_joint" ctrlrange="-120.0 120.0" ctrllimited="true" />
+    <motor name="FR_calf" gear="1" joint="FR_calf_joint" ctrlrange="-120.0 120.0" ctrllimited="true" />
+    <motor name="RL_hip" gear="1" joint="RL_hip_joint" ctrlrange="-120.0 120.0" ctrllimited="true" />
+    <motor name="RL_htigh" gear="1" joint="RL_htigh_joint" ctrlrange="-120.0 120.0" ctrllimited="true" />
+    <motor name="RL_calf" gear="1" joint="RL_calf_joint" ctrlrange="-120.0 120.0" ctrllimited="true" />
+    <motor name="RR_hip" gear="1" joint="RR_hip_joint" ctrlrange="-120.0 120.0" ctrllimited="true" />
+    <motor name="RR_thigh" gear="1" joint="RR_thigh_joint" ctrlrange="-120.0 120.0" ctrllimited="true" />
+    <motor name="RR_calf" gear="1" joint="RR_calf_joint" ctrlrange="-120.0 120.0" ctrllimited="true" />
+  </actuator>
+  <sensor>
+    <jointpos name="FL_hip_pos" joint="FL_hip_joint" />
+    <jointpos name="FL_thigh_pos" joint="FL_thigh_joint" />
+    <jointpos name="FL_calf_pos" joint="FL_calf_joint" />
+    <jointpos name="FR_hip_pos" joint="FR_hip_joint" />
+    <jointpos name="FR_thigh_pos" joint="FR_thigh_joint" />
+    <jointpos name="FR_calf_pos" joint="FR_calf_joint" />
+    <jointpos name="RL_hip_pos" joint="RL_hip_joint" />
+    <jointpos name="RL_htigh_pos" joint="RL_htigh_joint" />
+    <jointpos name="RL_calf_pos" joint="RL_calf_joint" />
+    <jointpos name="RR_hip_pos" joint="RR_hip_joint" />
+    <jointpos name="RR_thigh_pos" joint="RR_thigh_joint" />
+    <jointpos name="RR_calf_pos" joint="RR_calf_joint" />
+    <jointvel name="FL_hip_vel" joint="FL_hip_joint" />
+    <jointvel name="FL_thigh_vel" joint="FL_thigh_joint" />
+    <jointvel name="FL_calf_vel" joint="FL_calf_joint" />
+    <jointvel name="FR_hip_vel" joint="FR_hip_joint" />
+    <jointvel name="FR_thigh_vel" joint="FR_thigh_joint" />
+    <jointvel name="FR_calf_vel" joint="FR_calf_joint" />
+    <jointvel name="RL_hip_vel" joint="RL_hip_joint" />
+    <jointvel name="RL_htigh_vel" joint="RL_htigh_joint" />
+    <jointvel name="RL_calf_vel" joint="RL_calf_joint" />
+    <jointvel name="RR_hip_vel" joint="RR_hip_joint" />
+    <jointvel name="RR_thigh_vel" joint="RR_thigh_joint" />
+    <jointvel name="RR_calf_vel" joint="RR_calf_joint" />
+    <accelerometer name="Body_Acc" site="imu" />
+    <gyro name="Body_Gyro" site="imu" />
+    <framepos name="Body_Pos" objtype="site" objname="imu" />
+    <framequat name="Body_Quat" objtype="site" objname="imu" />
+  </sensor>
+</mujoco>

@@ -8,9 +8,85 @@ simulation:
   # 与 dog_terrain.xml 的起跑朝向一致。
   initial_quaternion: [-0.7071068, 0.0, 0.0, 0.7071068]
 
+# 运行 play_onnx_terrain.py 时启动的本地浏览器调参面板。
+runtime_ui:
+  title: "00000JQG MuJoCo 实时调参"
+  host: 127.0.0.1
+  port: 8765
+  width: 640
+  height: 480
+  fps: 90
+  jpeg_quality: 70
+  default_map: rc26_track
+  maps:
+    rc26_track: "26rc赛道"
+    race_track: "腾讯开悟赛道"
+    stairs: "楼梯赛道"
+    cross_stairs: "交叉楼梯赛道"
+    cross_slope: "交叉斜坡赛道"
+    google_barkour: "Google Barkour赛道"
+    gap_jump: "沟槽跳跃赛道"
+    hurdles: "跨栏赛道"
+    suspended_steps: "悬空踏板赛道"
+    perlin_rough: "Perlin崎岖地形"
+    dynamic_obstacles: "动态随机障碍赛道"
+  default_camera: tracking
+  cameras:
+    tracking: "初始第三人称跟随"
+    robot_front_camera: "机器人上方前视 (O)"
+    robot_top_camera: "机器人后上方 (I)"
+
+map_spawns:
+  rc26_track:
+    position: [3.7, -9.0, 0.55]
+    quaternion: [-0.7071068, 0.0, 0.0, 0.7071068]
+  race_track:
+    position: [0.0, 0.0, 0.55]
+    quaternion: [1.0, 0.0, 0.0, 0.0]
+  stairs:
+    position: [0.0, 0.0, 0.55]
+    quaternion: [1.0, 0.0, 0.0, 0.0]
+  cross_stairs:
+    position: [0.0, 0.0, 0.55]
+    quaternion: [1.0, 0.0, 0.0, 0.0]
+  cross_slope:
+    position: [0.0, 0.0, 0.55]
+    quaternion: [1.0, 0.0, 0.0, 0.0]
+  google_barkour:
+    # 向赛道内部移动，避免后脚起步时踩出 Barkour 有限地板。
+    position: [1.0, -1.5, 0.55]
+    quaternion: [1.0, 0.0, 0.0, 0.0]
+  gap_jump:
+    position: [0.0, 0.0, 0.55]
+    quaternion: [1.0, 0.0, 0.0, 0.0]
+  hurdles:
+    position: [0.0, 0.0, 0.55]
+    quaternion: [1.0, 0.0, 0.0, 0.0]
+  suspended_steps:
+    position: [0.0, 0.0, 0.55]
+    quaternion: [1.0, 0.0, 0.0, 0.0]
+  perlin_rough:
+    position: [0.0, 0.0, 0.55]
+    quaternion: [1.0, 0.0, 0.0, 0.0]
+  dynamic_obstacles:
+    position: [0.0, 0.0, 0.55]
+    quaternion: [1.0, 0.0, 0.0, 0.0]
+
+# 浏览器“一键随机化”的采样范围，可按训练 domain randomization 调整。
+runtime_randomization:
+  kp: [108.0, 132.0]
+  kd: [2.7, 3.3]
+  torque_limit: [120.0, 150.0]
+  motor_strength: [0.9, 1.1]
+  motor_delay_ms: [0.0, 15.0]
+  mass_scale: [0.9, 1.1]
+  payload_mass: [0.0, 2.0]
+  friction_scale: [0.5, 1.5]
+  gravity_z: [-10.3, -9.3]
+
 control:
-  kp: 100.0
-  kd: 2.5
+  kp: 120.0
+  kd: 3.0
   torque_limit: 150.0
   velocity_limit: 15.71
   decimation: 4
@@ -25,10 +101,16 @@ observation:
   height_range: [0.35, 0.55]
 
 command:
-  linear_x: 0.0
-  linear_y: 0.0
-  yaw: 0.0
+  # 键盘速度档位：W/S、A/D、Q/E 按下时输出对应的 ± 数值。
+  linear_x: 1.5
+  linear_y: 1.0
+  yaw: 1.0
   height: 0.45
+
+# 空格键触发的随机水平推力。
+stability_test_push:
+  force_range: [80.0, 180.0]       # N
+  duration_range: [0.10, 0.25]     # s
 
 default_joint_angles:
   FL_hip_joint: -0.0

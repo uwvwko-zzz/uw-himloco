@@ -4,7 +4,13 @@
 用于可视化和实时调整 default_joint_angles 配置下的机器人姿态
 
 使用示例：
-    python legged_gym/scripts/test_angle.py --robot jqg
+    python legged_gym/scripts/test_angle.py --rotbo=jqg --height=0.45
+    python legged_gym/scripts/test_angle.py --robot=jqg --height=0.45
+
+参数说明：
+- --robot / --rotbo：选择 legged_gym.envs 中已经注册的机器人
+- --height：覆盖机器人 config 中的 init_state.pos[2]；不传时自动使用 config 高度
+- 关节默认角度始终自动读取所选机器人 config 中的 init_state.default_joint_angles
 
 视角控制：
 - 鼠标左键拖拽：旋转视角
@@ -45,20 +51,38 @@ def main():
             {
                 "name": "--robot",
                 "type": str,
-                "default": "dog",
+                "default": None,
                 "help": "已在 legged_gym.envs 中注册的机器人名称，例如 dog、go1、jqg",
+            },
+            {
+                "name": "--rotbo",
+                "type": str,
+                "default": None,
+                "help": "--robot 的兼容别名（保留用户常用的 rotbo 拼写）",
+            },
+            {
+                "name": "--height",
+                "type": float,
+                "default": None,
+                "help": "机器人初始基座高度（米）；不传时使用机器人 config 的 init_state.pos[2]",
             },
         ],
     )
 
-    available_robots = sorted(task_registry.env_cfgs)
-    if args.robot not in task_registry.env_cfgs:
+    if args.robot is not None and args.rotbo is not None and args.robot != args.rotbo:
         raise ValueError(
-            f"机器人 '{args.robot}' 未注册，可选机器人: "
+            f"--robot={args.robot} 与 --rotbo={args.rotbo} 指定了不同机器人，请只保留一个"
+        )
+    robot_name = args.robot or args.rotbo or "dog"
+
+    available_robots = sorted(task_registry.env_cfgs)
+    if robot_name not in task_registry.env_cfgs:
+        raise ValueError(
+            f"机器人 '{robot_name}' 未注册，可选机器人: "
             f"{', '.join(available_robots)}"
         )
 
-    robot_cfg, _ = task_registry.get_cfgs(name=args.robot)
+    robot_cfg, _ = task_registry.get_cfgs(name=robot_name)
     asset_path = robot_cfg.asset.file.format(
         LEGGED_GYM_ROOT_DIR=LEGGED_GYM_ROOT_DIR
     )
@@ -71,8 +95,11 @@ def main():
     angle_step = 0.05  # 约 2. 86 度
     angle_step_fine = 0.01  # 精细调整，约 0.57 度
     
-    # 初始位置高度
-    init_height = robot_cfg.init_state.pos[2]
+    # 初始位置高度：命令行优先；未指定时自动读取机器人 config。
+    config_height = float(robot_cfg.init_state.pos[2])
+    init_height = config_height if args.height is None else float(args.height)
+    if not math.isfinite(init_height) or init_height <= 0.0:
+        raise ValueError(f"--height 必须是大于 0 的有限数值，当前值: {init_height}")
     
     # 是否固定基座
     fix_base = True
@@ -146,7 +173,11 @@ def main():
     # 出现部分 link 不显示，加载时统一重算法线。
     asset_options.mesh_normal_mode = gymapi.COMPUTE_PER_VERTEX
 
-    print(f"机器人配置: {args.robot}")
+    print(f"机器人配置: {robot_name}")
+    print(
+        f"初始高度: {init_height:.3f} m "
+        f"({'来自 config' if args.height is None else f'命令行覆盖，config={config_height:.3f} m'})"
+    )
     print(f"Loading asset from: {asset_path}")
     asset = gym.load_asset(sim, asset_root, urdf_file, asset_options)
     if asset is None:

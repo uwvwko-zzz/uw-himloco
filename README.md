@@ -4,21 +4,25 @@
 
 ## 🌿 分支说明（Branches）
 
-本仓库在 GitHub 上以多分支形式组织，**每个分支对应一套独立的训练框架**，各自带有完整的 `legged_gym/`（环境、配置、脚本），并共享同一份 `rsl_rl/` 算法库。你当前所在的 `main` 分支即为本框架（正常 locomotion）。
+本仓库在 GitHub 上以多分支形式组织，**每个分支对应一套独立的训练框架**，各自带有 `legged_gym/`（环境、配置、脚本）；训练还需准备兼容的 `rsl_rl` 算法库。你当前所在的 `main` 分支即为本框架（正常 locomotion）。
 
 | 分支 | 对应目录 | 任务 | 任务名 | 说明 |
 |------|---------|------|--------|------|
 | **`main`** ⭐ | `himloco_gym/` | 正常 locomotion | `dog` | **当前分支**。平地 / 复杂地形行走、速度跟踪、高度调节，含 MuJoCo sim2sim 验证与 ONNX 导出完整流程 |
-| `hip` | `himloco_hop/` | 倾倒恢复（Recovery） | `dog_recovery` | 从任意倒地姿态学会站起来，恢复到 default 站立姿态，含倒地难度课程学习与成功率批量评估 |
-| `high` | `himloco_high/` | 上高墙（High wall climbing） | `dog_high` | 在 46 维观测（含高度指令）基础上训练攀爬高墙 / 登上宽顶平台，核心奖励为 `wall_crossing` / `platform_mount` |
+| [`hop`](https://github.com/uwvwko-zzz/uw-himloco/tree/hop) | `himloco_hop/` | 倾倒恢复（Recovery） | `dog_recovery` | 从任意倒地姿态学会站起来，恢复到 default 站立姿态，含倒地难度课程学习与成功率批量评估 |
+| [`high`](https://github.com/uwvwko-zzz/uw-himloco/tree/high) | `himloco_high/` | 上高墙（High wall climbing） | `dog_high` | 在 46 维观测（含高度指令）基础上训练攀爬高墙 / 登上宽顶平台，核心奖励为 `wall_crossing` / `platform_mount` |
+| [`wheel`](https://github.com/uwvwko-zzz/uw-himloco/tree/wheel) | `himloco_wu/` | 轮足机器人 | `w1w`、`w1w_2` | 复杂地形行走和楼梯落脚训练，支持 ONNX 导出与 MuJoCo sim2sim 演示 |
 
 > 切换分支即可获取对应框架的全部代码与说明：
 > ```bash
 > git checkout main     # 正常 locomotion（本分支）
 > git checkout hip      # 倾倒恢复
 > git checkout high     # 上高墙
+> git checkout wheel    # 轮足机器人
 > ```
 > 各分支根目录均有独立的 `README.md`，详细介绍其任务设计、观测 / 动作空间、奖励函数与使用方法。
+
+轮足项目的任务介绍、奖励设计及演示视频见 [wheel 分支 README](https://github.com/uwvwko-zzz/uw-himloco/blob/wheel/README.md)。轮足演示使用的浏览器控制面板与地形编辑工具见 [mujoco-gui 项目](https://github.com/uwvwko-zzz/mujoco-gui)。
 
 ## 项目结构
 
@@ -92,9 +96,6 @@ himloco_gym/
 | Unitree Go1 | `go1` | Unitree Go1 四足机器人 |
 | Unitree Go2 | `go2` | Unitree Go2 四足机器人 |
 | Aliengo | `aliengo` | Aliengo 四足机器人 |
-
-
-```
 
 ## 使用方法
 

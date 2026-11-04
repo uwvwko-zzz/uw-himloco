@@ -1,0 +1,46 @@
+simulation_dt: 0.005
+control_decimation: 4
+simulation_duration: 60.0
+
+# 与 DSRoughCfg 完全一致
+kp: 40.0
+kd: 1.0
+action_scale: 0.25
+cmd_scale: [2.0, 2.0, 0.25]
+ang_vel_scale: 0.25
+dof_pos_scale: 1.0
+dof_vel_scale: 0.05
+clip_observations: 100.0
+clip_actions: 10.0
+height_range: [0.20, 0.30]
+default_height: 0.25
+initial_base_height: 0.35
+
+# Isaac Gym 实际 DOF 顺序。MuJoCo 顺序由 XML 在运行时按名字匹配，禁止靠下标猜测。
+isaac_joint_order:
+  - L_H1J
+  - L_H2J
+  - L_H3J
+  - L_Q1J
+  - L_Q2J
+  - L_Q3J
+  - R_H1J
+  - R_H2J
+  - R_H3J
+  - R_Q1J
+  - R_Q2J
+  - R_Q3J
+
+default_joint_angles:
+  L_Q1J: 0.1
+  L_Q2J: -0.8
+  L_Q3J: 1.5
+  R_Q1J: 0.1
+  R_Q2J: -0.8
+  R_Q3J: 1.5
+  L_H1J: 0.1
+  L_H2J: -0.8
+  L_H3J: 1.5
+  R_H1J: 0.1
+  R_H2J: -0.8
+  R_H3J: 1.5

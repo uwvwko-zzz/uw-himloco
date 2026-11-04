@@ -1,0 +1,74 @@
+simulation_dt: 0.005
+control_decimation: 4
+simulation_duration: 60.0
+kp: 80.0
+kd: 2.0
+action_scale: 0.25
+cmd_scale:
+- 2.0
+- 2.0
+- 0.25
+ang_vel_scale: 0.25
+dof_pos_scale: 1.0
+dof_vel_scale: 0.05
+clip_observations: 100.0
+clip_actions: 100.0
+height_range:
+- 0.34
+- 0.42
+default_height: 0.38
+initial_base_height: 0.42
+isaac_joint_order:
+- FL_hip_joint
+- FL_thigh_joint
+- FL_calf_joint
+- FR_hip_joint
+- FR_thigh_joint
+- FR_calf_joint
+- RL_hip_joint
+- RL_htigh_joint
+- RL_calf_joint
+- RR_hip_joint
+- RR_thigh_joint
+- RR_calf_joint
+default_joint_angles:
+  FL_hip_joint: -0.05
+  FL_thigh_joint: -0.8
+  FL_calf_joint: 1.5
+  FR_hip_joint: 0.05
+  FR_thigh_joint: 0.8
+  FR_calf_joint: -1.5
+  RL_hip_joint: 0.05
+  RL_htigh_joint: -0.8
+  RL_calf_joint: 1.5
+  RR_hip_joint: -0.05
+  RR_thigh_joint: 0.8
+  RR_calf_joint: -1.5
+runtime_randomization:
+  kp:
+  - 64.0
+  - 96.0
+  kd:
+  - 1.6
+  - 2.4
+  torque_limit:
+  - 120.0
+  - 120.0
+  motor_strength:
+  - 0.9
+  - 1.1
+  motor_delay_ms:
+  - 0.0
+  - 15.0
+  mass_scale:
+  - 0.9
+  - 1.1
+  payload_mass:
+  - 0.0
+  - 2.0
+  friction_scale:
+  - 0.5
+  - 1.5
+  gravity_z:
+  - -10.3
+  - -9.3

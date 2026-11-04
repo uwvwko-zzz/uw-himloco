@@ -688,7 +688,7 @@ Terrain.selected_terrain = multi_terrain_selected
 vx_cmd = 0.0
 vy_cmd = 0.0
 wz_cmd = 0.0
-height_cmd = 0.25  
+height_cmd = 0.2
 reset_flag = False
 exit_flag = False
 

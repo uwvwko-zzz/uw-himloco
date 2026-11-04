@@ -1,2 +1,8 @@
 logs/
 licenses/
+
+# 公司内部 00000JQG 机器人模型、网格及配置，禁止提交。
+
+# Python 运行缓存。
+__pycache__/
+*.py[cod]

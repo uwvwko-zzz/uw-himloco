@@ -1,7 +1,7 @@
 <mujoco model="dog">
   <compiler angle="radian" meshdir="../meshes/"/>
   <size njmax="500" nconmax="100"/>
-  <option gravity="0 0 -9.806" iterations="50" solver="Newton" timestep="0.005"/>
+  <option gravity="0 0 -9.81" iterations="50" solver="Newton" timestep="0.005"/>
 
   <default>
     <geom contype="1" conaffinity="1" friction="0.6 0.3 0.3" margin="0.001" group="0"/>
@@ -52,6 +52,10 @@
     <body name="trunk" pos="0 0 0.45">
       <inertial pos="0.0063754 0 0" quat="1 0 0 0" mass="4.74" diaginertia="0.018108 0.039024 0.048926"/>
       <joint type="free"/>
+      <!-- URDF 中 imu_joint 标记为 dont_collapse，保留其质量和惯量。 -->
+      <body name="imu_link" pos="-0.08213 0 -0.033">
+        <inertial pos="0 0 0" mass="0.001" diaginertia="0.0001 0.0001 0.0001"/>
+      </body>
       <!-- 视觉: mesh -->
       <geom type="mesh" mesh="base" contype="0" conaffinity="0" group="1" rgba="0.10196 0.10196 0.10196 1"/>
       <!-- 碰撞: box -->
@@ -77,14 +81,17 @@
           <geom size="0.075 0.01225 0.017" pos="0 0 -0.075" quat="0.707105 0 0.707108 0" type="box" rgba="0.79216 0.81961 0.93333 0"/>
 
           <body name="FL_calf" pos="0 0 -0.22">
-            <inertial pos="0.011153 4.09347e-10 -0.144935" quat="0.706789 0.0212082 0.0212082 0.706789" mass="0.1266" diaginertia="0.00082574 0.00081761 1.7692e-05"/>
+            <inertial pos="0.012446 6.1697e-10 -0.11689" mass="0.1266" fullinertia="0.00089879 0.0009089 0.000018028 -1.6714e-11 -0.000037677 4.713e-12"/>
             <joint name="FL_calf_joint" pos="0 0 0" axis="0 1 0" range="-2.72 -1" actuatorfrcrange="-34 34"/>
             <geom type="mesh" mesh="FL_calf" contype="0" conaffinity="0" group="1" rgba="0.79216 0.81961 0.93333 1"/>
             <!-- 碰撞: box (与URDF一致，替代原来的3个cylinder) -->
             <geom size="0.07 0.008 0.008" pos="0 0 -0.07" quat="0.707105 0 0.707108 0" type="box" rgba="0.79216 0.81961 0.93333 0"/>
             <!-- 脚: 视觉mesh + 碰撞sphere -->
-            <geom type="mesh" mesh="FL_foot" pos="0.001 0 -0.22349" contype="0" conaffinity="0" group="1" rgba="0.69804 0.69804 0.69804 1"/>
-            <geom name="FL_foot_col" size="0.02" pos="0 0 -0.22849" rgba="0.69804 0.69804 0.69804 0"/>
+            <body name="FL_foot" pos="0 0 -0.22849">
+              <inertial pos="-1.5361e-11 9.9171e-11 9.5637e-11" mass="0.03385" fullinertia="4.3616e-06 4.8375e-06 5.3891e-06 1.5524e-12 -9.2947e-07 -7.5217e-13"/>
+              <geom type="mesh" mesh="FL_foot" contype="0" conaffinity="0" group="1" rgba="0.69804 0.69804 0.69804 1"/>
+              <geom name="FL_foot_col" size="0.02" rgba="0.69804 0.69804 0.69804 0"/>
+            </body>
           </body>
         </body>
       </body>
@@ -106,14 +113,17 @@
           <geom size="0.075 0.01225 0.017" pos="0 0 -0.075" quat="0.707105 0 0.707108 0" type="box" rgba="0.79216 0.81961 0.93333 0"/>
 
           <body name="FR_calf" pos="0 0 -0.22">
-            <inertial pos="0.011153 4.14072e-10 -0.144935" quat="0.706788 0.0212297 0.0212297 0.706788" mass="0.1266" diaginertia="0.00082574 0.00081755 1.7749e-05"/>
+            <inertial pos="0.012446 6.1697e-10 -0.11689" mass="0.1266" fullinertia="0.00089879 0.0009089 0.000018028 -1.6714e-11 -0.000037677 4.713e-12"/>
             <joint name="FR_calf_joint" pos="0 0 0" axis="0 -1 0" range="1 2.72" actuatorfrcrange="-34 34"/>
             <geom type="mesh" mesh="FR_calf" contype="0" conaffinity="0" group="1" rgba="0.79216 0.81961 0.93333 1"/>
             <!-- 碰撞: box (与URDF一致，替代原来的3个cylinder) -->
             <geom size="0.07 0.008 0.008" pos="0 0 -0.07" quat="0.707105 0 0.707108 0" type="box" rgba="0.79216 0.81961 0.93333 0"/>
             <!-- 脚: 视觉mesh + 碰撞sphere -->
-            <geom type="mesh" mesh="FR_foot" pos="0.001 0 -0.22349" contype="0" conaffinity="0" group="1" rgba="0.69804 0.69804 0.69804 1"/>
-            <geom name="FR_foot_col" size="0.02" pos="0 0 -0.22849" rgba="0.69804 0.69804 0.69804 0"/>
+            <body name="FR_foot" pos="0 0 -0.22849">
+              <inertial pos="-6.8027e-11 1.2695e-10 2.7911e-11" mass="0.03385" fullinertia="4.3616e-06 4.8375e-06 5.3891e-06 1.5049e-12 -9.2947e-07 -7.2331e-13"/>
+              <geom type="mesh" mesh="FR_foot" contype="0" conaffinity="0" group="1" rgba="0.69804 0.69804 0.69804 1"/>
+              <geom name="FR_foot_col" size="0.02" rgba="0.69804 0.69804 0.69804 0"/>
+            </body>
           </body>
         </body>
       </body>
@@ -135,14 +145,17 @@
           <geom size="0.075 0.01225 0.017" pos="0 0 -0.075" quat="0.707105 0 0.707108 0" type="box" rgba="0.79216 0.81961 0.93333 0"/>
 
           <body name="RR_calf" pos="0 0 -0.22">
-            <inertial pos="0.011153 4.14072e-10 -0.144935" quat="0.706788 0.0212297 0.0212297 0.706788" mass="0.1266" diaginertia="0.00082574 0.00081755 1.7749e-05"/>
+            <inertial pos="0.012446 6.1697e-10 -0.11689" mass="0.1266" fullinertia="0.00089879 0.0009089 0.000018028 -1.6714e-11 -0.000037677 4.713e-12"/>
             <joint name="RR_calf_joint" pos="0 0 0" axis="0 -1 0" range="1 2.72" actuatorfrcrange="-34 34"/>
             <geom type="mesh" mesh="RR_calf" contype="0" conaffinity="0" group="1" rgba="0.79216 0.81961 0.93333 1"/>
             <!-- 碰撞: box (与URDF一致，替代原来的3个cylinder) -->
             <geom size="0.07 0.008 0.008" pos="0 0 -0.07" quat="0.707105 0 0.707108 0" type="box" rgba="0.79216 0.81961 0.93333 0"/>
             <!-- 脚: 视觉mesh + 碰撞sphere -->
-            <geom type="mesh" mesh="RR_foot" pos="0.001 0 -0.22349" contype="0" conaffinity="0" group="1" rgba="0.69804 0.69804 0.69804 1"/>
-            <geom name="RR_foot_col" size="0.02" pos="0 0 -0.22849" rgba="0.69804 0.69804 0.69804 0"/>
+            <body name="RR_foot" pos="0 0 -0.22849">
+              <inertial pos="-6.8027e-11 1.2695e-10 2.7911e-11" mass="0.03385" fullinertia="4.3616e-06 4.8375e-06 5.3891e-06 1.5049e-12 -9.2947e-07 -7.2331e-13"/>
+              <geom type="mesh" mesh="RR_foot" contype="0" conaffinity="0" group="1" rgba="0.69804 0.69804 0.69804 1"/>
+              <geom name="RR_foot_col" size="0.02" rgba="0.69804 0.69804 0.69804 0"/>
+            </body>
           </body>
         </body>
       </body>
@@ -164,14 +177,17 @@
           <geom size="0.075 0.01225 0.017" pos="0 0 -0.075" quat="0.707105 0 0.707108 0" type="box" rgba="0.79216 0.81961 0.93333 0"/>
 
           <body name="RL_calf" pos="0 0 -0.22">
-            <inertial pos="0.0111521 4.07726e-10 -0.144935" quat="0.706788 0.021234 0.021234 0.706788" mass="0.1266" diaginertia="0.00082574 0.00081756 1.7750e-05"/>
+            <inertial pos="0.012446 6.1697e-10 -0.11689" mass="0.1266" fullinertia="0.00089879 0.0009089 0.000018028 -1.6714e-11 -0.000037677 4.713e-12"/>
             <joint name="RL_calf_joint" pos="0 0 0" axis="0 1 0" range="-2.72 -1" actuatorfrcrange="-34 34"/>
             <geom type="mesh" mesh="RL_calf" contype="0" conaffinity="0" group="1" rgba="0.79216 0.81961 0.93333 1"/>
             <!-- 碰撞: box (与URDF一致，替代原来的3个cylinder) -->
             <geom size="0.07 0.008 0.008" pos="0 0 -0.07" quat="0.707105 0 0.707108 0" type="box" rgba="0.79216 0.81961 0.93333 0"/>
             <!-- 脚: 视觉mesh + 碰撞sphere -->
-            <geom type="mesh" mesh="RL_foot" pos="0.001 0 -0.22349" contype="0" conaffinity="0" group="1" rgba="0.69804 0.69804 0.69804 1"/>
-            <geom name="RL_foot_col" size="0.02" pos="0 0 -0.22849" rgba="0.69804 0.69804 0.69804 0"/>
+            <body name="RL_foot" pos="0 0 -0.22849">
+              <inertial pos="-5.3573e-06 8.9644e-11 0" mass="0.03385" fullinertia="4.3616e-06 4.8375e-06 5.3891e-06 1.5512e-12 -9.2947e-07 -7.5287e-13"/>
+              <geom type="mesh" mesh="RL_foot" contype="0" conaffinity="0" group="1" rgba="0.69804 0.69804 0.69804 1"/>
+              <geom name="RL_foot_col" size="0.02" rgba="0.69804 0.69804 0.69804 0"/>
+            </body>
           </body>
         </body>
       </body>

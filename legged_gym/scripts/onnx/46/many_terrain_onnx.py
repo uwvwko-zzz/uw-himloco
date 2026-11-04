@@ -702,7 +702,9 @@ def play(args):
     print(f"{'='*60}")
 
     # ==================== 3. 加载 ONNX 模型 ====================
-    ONNX_MODEL_PATH = '/home/zhy/桌面/IsaacGym_Preview_4_Package/HIMLoco-main/himloco_gym/logs/dog_rough/46_plane_3/model_1500.pt'
+    if not args.onnx:
+        raise ValueError("请通过 --onnx=/path/to/model.onnx 指定策略模型")
+    ONNX_MODEL_PATH = os.path.abspath(os.path.expanduser(args.onnx))
     if not os.path.exists(ONNX_MODEL_PATH):
         print(f"[ERROR] ONNX model not found: {ONNX_MODEL_PATH}")
         sys.exit(1)

@@ -15,7 +15,7 @@ project_root = os.path.abspath(os.path.join(script_dir, '../..'))
 sys.path.insert(0, project_root)
 
 from legged_gym.envs import *
-from legged_gym.utils import get_args, export_policy_as_jit, task_registry, Logger
+from legged_gym.ten_f_compat.utils import get_args, export_policy_as_jit, task_registry, Logger
 
 
 def play(args, x_vel=1.0, y_vel=0.0, yaw_vel=0.0, height_cmd=0.25, model_path=None):
@@ -143,8 +143,6 @@ if __name__ == '__main__':
     # ✅ 在 get_args() 之前添加自定义参数
     import sys
     
-    # 检查是否有 --model 参数，如果有就先解析它
-    model_path = None
     x_vel = 1.0
     y_vel = 0.0
     yaw_vel = 0.0
@@ -153,11 +151,7 @@ if __name__ == '__main__':
     # 简单的命令行解析
     i = 1
     while i < len(sys.argv):
-        if sys.argv[i] == '--model' and i + 1 < len(sys.argv):
-            model_path = sys.argv[i + 1]
-            sys.argv.pop(i)  # 删除 --model
-            sys.argv.pop(i)  # 删除 model 路径
-        elif sys.argv[i] == '--x-vel' and i + 1 < len(sys.argv):
+        if sys.argv[i] == '--x-vel' and i + 1 < len(sys.argv):
             x_vel = float(sys.argv[i + 1])
             sys.argv.pop(i)
             sys.argv.pop(i)
@@ -178,10 +172,11 @@ if __name__ == '__main__':
     
     # 现在调用 get_args()，它会处理剩余的参数
     args = get_args()
+    model_path = args.model
     
     play(args, x_vel=x_vel, y_vel=y_vel, 
          yaw_vel=yaw_vel, height_cmd=height_cmd, 
          model_path=model_path)
     
 
-# python play.py --task=dog  --model /home/extra/zhy/桌面/IsaacGym_Preview_4_Package/HIMLoco-main/himloco_gym/logs/dog_rough/Z_46_demo_plane/model_2400.pt
+# python play.py --task=dog --model=/path/to/model.pt

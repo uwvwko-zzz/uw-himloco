@@ -1,0 +1,1 @@
+controller_joint_names: ['R_H1J', 'L_Q1J', 'L_Q2J', 'L_Q3J', 'R_Q1J', 'R_Q2J', 'R_Q3J', 'L_H1J', 'L_H2J', 'L_H3J', 'R_H1J', 'R_H2J', 'R_H3J', ]

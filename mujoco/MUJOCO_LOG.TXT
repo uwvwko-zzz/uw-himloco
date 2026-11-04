@@ -1,3 +1,0 @@
-Thu Apr 23 14:55:39 2026
-ERROR: could not create window
-
