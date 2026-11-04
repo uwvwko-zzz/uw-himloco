@@ -1,0 +1,27 @@
+{
+  "onnx_matches_server_reference": true,
+  "reference_test_max_error": 0.0,
+  "pytorch_onnx_max_error": 1.33514404296875e-05,
+  "interface_tests_passed": 4,
+  "headless_forward_sim_seconds": 20.02,
+  "headless_forward_end_position": [
+    9.89283431,
+    0.07975487,
+    0.45747891
+  ],
+  "gui_http_and_jpeg_passed": true,
+  "gui_default_zero_command_finite": true,
+  "canonical_urdf_sha256": "723da685a5abaecb6c6d53798f3419d0f79e1fc54510bcac4dc244a663e0f575",
+  "scripts_sha256": {
+    "sim2sim/w1w/pt_to_onnx.py": "d15e73f1e8588833278d578ddca012f2f3c7ee3cf2e235470334c84551f0dfc3",
+    "sim2sim/w1w/interface.py": "84860531226b63373fdbd5a121e4ce2a9a2bdd9a2d7a72d41d112d835ae6a3dd",
+    "sim2sim/w1w/player.py": "192dc616367759d72f946c56db27118a214b7899409689fda6fc7127bbcfe536",
+    "sim2sim/w1w/test_interface.py": "404ba3c3a3ce4267891d7e84121c8e280d6f132e79f2e42db18c052ab45ea7b7",
+    "sim2sim/w1w/__init__.py": "d24274c6bd0071c5836cd5abfdc82dc493e77e9804d08349aa2cf83d596b8ada",
+    "sim2sim/w1w/README.md": "2d78ea2d393c909be4c9ccccfd9c6ba05271e7f8808737917dabf90e13dd60d3",
+    "sim2sim/w1w/sim2sim.py": "e1ec7c45d60e3423b1037e02ee00637ddf801a5de7ef3d2245ce3a45408713cb",
+    "sim2sim/w1w/maps.py": "f2b3648f8b917a4f73493feff858750940c962fb12302b47fd3bceccf44051d5",
+    "sim2sim/w1w/robot.py": "7d1e4cc169da34526500b25796d09863efed0d54c9f21c586fd8b2c212689035",
+    "sim2sim/w1w/training_config.json": "2f5baddbea9da5714041588beec808cc008fa8d5ab05f873e7e20720e9de4d16"
+  }
+}

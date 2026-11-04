@@ -1,5 +1,6 @@
 from pathlib import Path
 import tempfile
+import struct
 import unittest
 import xml.etree.ElementTree as ET
 
@@ -13,6 +14,33 @@ DOG_URDF = REPOSITORY / "eg" / "dog" / "urdf" / "dog.urdf"
 
 
 class UrdfConverterTests(unittest.TestCase):
+    def test_ascii_and_large_binary_stl_conversion(self):
+        from runtime_control.urdf_converter import _stl_requires_conversion, _stl_to_obj
+        vertices = [(0., 0., 0.), (1., 0., 0.), (0., 1., 0.), (0., 0., 1.)]
+        faces = [(0, 2, 1), (0, 1, 3), (0, 3, 2), (1, 2, 3)]
+        with tempfile.TemporaryDirectory() as directory:
+            directory = Path(directory)
+            ascii_stl = directory / 'tetra.stl'
+            ascii_stl.write_text('solid tetra\n' + ''.join(
+                'facet normal 0 0 0\nouter loop\n' + ''.join(
+                    'vertex %s %s %s\n' % vertices[index] for index in face
+                ) + 'endloop\nendfacet\n' for face in faces
+            ) + 'endsolid tetra\n', encoding='ascii')
+            self.assertTrue(_stl_requires_conversion(ascii_stl))
+            output = directory / 'tetra.obj'
+            _stl_to_obj(ascii_stl, output)
+            root = ET.Element('mujoco')
+            asset = ET.SubElement(root, 'asset')
+            ET.SubElement(asset, 'mesh', name='tetra', file=str(output))
+            ET.SubElement(ET.SubElement(root, 'worldbody'), 'geom', type='mesh', mesh='tetra')
+            mujoco.MjModel.from_xml_string(ET.tostring(root, encoding='unicode'))
+            binary = directory / 'large.stl'
+            record = struct.pack('<12fH', 0, 0, 1, *vertices[0], *vertices[1], *vertices[2], 0)
+            binary.write_bytes(b'\0' * 80 + struct.pack('<I', 200001) + record * 200001)
+            self.assertTrue(_stl_requires_conversion(binary))
+            _stl_to_obj(binary, directory / 'large.obj')
+            self.assertEqual(sum(line.startswith('f ') for line in (directory / 'large.obj').read_text().splitlines()), 200001)
+
     def test_dog_converts_and_compiles(self):
         with tempfile.TemporaryDirectory() as directory:
             output = Path(directory) / "dog.xml"

@@ -94,6 +94,12 @@ class PositionPDAdapter(RobotAdapter):
         if self.kp_reference <= 0.0 or self.kd_reference <= 0.0:
             raise ValueError("kp_reference and kd_reference must be positive")
 
+    @property
+    def pd_gain_profile(self):
+        from .pd_gains import make_pd_gain_profile
+        return make_pd_gain_profile(self.joint_names, self.kp, self.kd,
+                                    self.kp_reference, self.kd_reference)
+
     def bind(self, model):
         qpos, qvel, actuators = [], [], []
         for joint_name, actuator_name in zip(
@@ -207,12 +213,14 @@ class PositionPDAdapter(RobotAdapter):
             runtime_state["torque_limit"],
             reference_limit=self.torque_limit_reference,
         )
+        from .pd_gains import resolve_pd_gains
+        kp, kd = resolve_pd_gains(self.pd_gain_profile, runtime_state)
         return compute_pd_torques(
             target,
             data.qpos[self.qpos_adr],
             data.qvel[self.qvel_adr],
-            self.kp * (runtime_state["kp"] / self.kp_reference),
-            self.kd * (runtime_state["kd"] / self.kd_reference),
+            kp,
+            kd,
             motor_strength=runtime_state["motor_strength"],
             torque_limit=self.effective_limits,
         )

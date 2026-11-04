@@ -1,0 +1,1 @@
+legged_gym/scripts/train.py --task=w1w --headless

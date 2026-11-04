@@ -1,0 +1,404 @@
+{
+  "asset": {
+    "angular_damping": 0.0,
+    "armature": 0.0,
+    "collapse_fixed_joints": true,
+    "default_dof_drive_mode": 3,
+    "density": 0.001,
+    "disable_gravity": false,
+    "file": "{LEGGED_GYM_ROOT_DIR}/resources/robots/w1w_urdf1/urdf/w1w_urdf1.urdf",
+    "fix_base_link": false,
+    "flip_visual_attachments": false,
+    "foot_name": "foot",
+    "linear_damping": 0.0,
+    "max_angular_velocity": 1000.0,
+    "max_linear_velocity": 1000.0,
+    "name": "w1w",
+    "penalize_contacts_on": [
+      "hip",
+      "thigh",
+      "calf",
+      "base"
+    ],
+    "replace_cylinder_with_capsule": false,
+    "self_collisions": 1,
+    "terminate_after_contacts_on": [
+      "base"
+    ],
+    "thickness": 0.01
+  },
+  "commands": {
+    "curriculum": true,
+    "heading_command": false,
+    "max_curriculum": 3.0,
+    "num_commands": 5,
+    "ranges": {
+      "ang_vel_yaw": [
+        -2.0,
+        2.0
+      ],
+      "heading": [
+        -3.14,
+        3.14
+      ],
+      "lin_vel_x": [
+        -2.0,
+        2.0
+      ],
+      "lin_vel_y": [
+        -1.0,
+        1.0
+      ],
+      "range_height": [
+        0.4,
+        0.62
+      ]
+    },
+    "resampling_time": 10.0,
+    "standing_env_ratio": 0.15
+  },
+  "control": {
+    "action_scale": 0.25,
+    "control_type": "hybrid",
+    "damping": {
+      "calf_joint": 2.0,
+      "foot_joint": 0.0,
+      "ft_foot_joint": 0.0,
+      "hip_joint": 2.0,
+      "thigh_joint": 2.0
+    },
+    "decimation": 4,
+    "hip_reduction": 1.0,
+    "stiffness": {
+      "calf_joint": 80.0,
+      "foot_joint": 0.0,
+      "ft_foot_joint": 0.0,
+      "hip_joint": 80.0,
+      "thigh_joint": 80.0
+    },
+    "wheel_action_scale": 1.5,
+    "wheel_directions": {
+      "fl_foot_joint": -1.0,
+      "ft_foot_joint": 1.0,
+      "rl_foot_joint": -1.0,
+      "rr_foot_joint": 1.0
+    },
+    "wheel_joint_names": [
+      "fl_foot_joint",
+      "ft_foot_joint",
+      "rl_foot_joint",
+      "rr_foot_joint"
+    ],
+    "wheel_velocity_kp": 1.5
+  },
+  "domain_rand": {
+    "com_displacement_range": [
+      -0.05,
+      0.05
+    ],
+    "delay": true,
+    "disturbance": true,
+    "disturbance_interval": 400,
+    "disturbance_interval_s": 8.0,
+    "disturbance_range": [
+      -30.0,
+      30.0
+    ],
+    "friction_range": [
+      0.2,
+      1.25
+    ],
+    "initial_joint_pos_range": [
+      0.9,
+      1.1
+    ],
+    "kd_range": [
+      0.9,
+      1.1
+    ],
+    "kp_range": [
+      0.9,
+      1.1
+    ],
+    "link_mass_range": [
+      0.9,
+      1.1
+    ],
+    "max_push_vel_xy": 1.0,
+    "motor_strength_range": [
+      0.9,
+      1.1
+    ],
+    "payload_mass_range": [
+      -1,
+      2
+    ],
+    "push_interval": 801.0,
+    "push_interval_s": 16,
+    "push_robots": true,
+    "randomize_com_displacement": true,
+    "randomize_friction": true,
+    "randomize_initial_joint_pos": true,
+    "randomize_kd": true,
+    "randomize_kp": true,
+    "randomize_link_mass": false,
+    "randomize_motor_strength": true,
+    "randomize_payload_mass": true,
+    "randomize_restitution": false,
+    "restitution_range": [
+      0.0,
+      1.0
+    ]
+  },
+  "env": {
+    "env_spacing": 3.0,
+    "episode_length_s": 20,
+    "num_actions": 16,
+    "num_envs": 4096,
+    "num_observations": 348,
+    "num_one_step_observations": 58,
+    "num_one_step_privileged_obs": 251,
+    "num_privileged_obs": 251,
+    "send_timeouts": true
+  },
+  "init_member_classes": {},
+  "init_state": {
+    "ang_vel": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "default_joint_angles": {
+      "fl_calf_joint": 1.55,
+      "fl_foot_joint": 0.0,
+      "fl_hip_joint": 0.0,
+      "fl_thigh_joint": -0.8,
+      "fr_calf_joint": -1.55,
+      "fr_hip_joint": 0.0,
+      "fr_thigh_joint": 0.8,
+      "ft_foot_joint": 0.0,
+      "rl_calf_joint": 1.55,
+      "rl_foot_joint": 0.0,
+      "rl_hip_joint": 0.0,
+      "rl_thigh_joint": -0.8,
+      "rr_calf_joint": -1.55,
+      "rr_foot_joint": 0.0,
+      "rr_hip_joint": 0.0,
+      "rr_thigh_joint": 0.8
+    },
+    "lin_vel": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "pos": [
+      0.0,
+      0.0,
+      0.48
+    ],
+    "rot": [
+      0.0,
+      0.0,
+      0.0,
+      1.0
+    ]
+  },
+  "noise": {
+    "add_noise": true,
+    "noise_level": 1.3,
+    "noise_scales": {
+      "ang_vel": 0.3,
+      "dof_pos": 0.02,
+      "dof_vel": 1.5,
+      "gravity": 0.1,
+      "height_measurements": 0.1,
+      "lin_vel": 0.1
+    }
+  },
+  "normalization": {
+    "clip_actions": 100.0,
+    "clip_observations": 100.0,
+    "obs_scales": {
+      "ang_vel": 0.25,
+      "dof_pos": 1.0,
+      "dof_vel": 0.05,
+      "height_measurements": 5.0,
+      "lin_vel": 2.0
+    }
+  },
+  "rewards": {
+    "base_height_target": 0.45,
+    "clearance_height_target": 0.09,
+    "height_tracking_sigma": 0.0025,
+    "joint_pos_stand_still_scale": 5.0,
+    "joint_pos_velocity_threshold": 100.0,
+    "max_contact_force": 250.0,
+    "max_wheel_speed": 45.0,
+    "only_positive_rewards": true,
+    "reward_command_threshold": 0.1,
+    "scales": {
+      "action_rate": -0.005,
+      "ang_vel_xy": -0.1,
+      "base_height": -2.0,
+      "collision": -0.5,
+      "default_pos_linear": 0.0,
+      "diagonal_sync": 0.0,
+      "dof_acc": 0.0,
+      "dof_vel": -0.0,
+      "feet_air_time": 0.0,
+      "feet_stumble": -0.0,
+      "foot_clearance": 0.0,
+      "height_tracking": 1.5,
+      "hip_mirror_symmetry": 0.0,
+      "joint_pos_penalty": -0.5,
+      "joint_power": -2e-06,
+      "leg_dof_acc": -1e-07,
+      "lin_vel_z": -0.5,
+      "moving_hip_default": -1.0,
+      "orientation": -0.5,
+      "smoothness": -0.005,
+      "stair_stall": -0.5,
+      "stand_four_feet": 0.0,
+      "stand_orientation": 0.0,
+      "stand_still": -2.0,
+      "supported_stair_progress": 0.5,
+      "termination": -0.5,
+      "torques": -5e-06,
+      "tracking_ang_vel": 2.0,
+      "tracking_lin_vel": 3.0,
+      "wheel_contact_loss": -0.2,
+      "wheel_dof_acc": -2.5e-09,
+      "wheel_speed": -0.0002,
+      "wheel_spin_air": 0.0,
+      "wheel_vel_penalty": -0.01,
+      "zero_command_leg_default": 0.0,
+      "zero_command_wheel_action": 0.0,
+      "zero_command_wheel_velocity": 0.0
+    },
+    "soft_dof_pos_limit": 1.0,
+    "soft_dof_vel_limit": 1.0,
+    "soft_torque_limit": 1.0,
+    "terrain_posture_relief": 0.5,
+    "tracking_sigma": 0.25,
+    "wheel_vel_velocity_threshold": 0.5
+  },
+  "seed": 1,
+  "sim": {
+    "dt": 0.005,
+    "gravity": [
+      0.0,
+      0.0,
+      -9.81
+    ],
+    "physx": {
+      "bounce_threshold_velocity": 0.5,
+      "contact_collection": 2,
+      "contact_offset": 0.01,
+      "default_buffer_size_multiplier": 5,
+      "max_depenetration_velocity": 1.0,
+      "max_gpu_contact_pairs": 8388608,
+      "num_position_iterations": 4,
+      "num_threads": 10,
+      "num_velocity_iterations": 0,
+      "rest_offset": 0.0,
+      "solver_type": 1
+    },
+    "substeps": 1,
+    "up_axis": 1
+  },
+  "terrain": {
+    "border_size": 25,
+    "curriculum": true,
+    "dynamic_friction": 1.0,
+    "horizontal_scale": 0.1,
+    "max_discrete_obstacle_height": 0.3,
+    "max_init_terrain_level": 1,
+    "max_slope_angle_deg": 30.0,
+    "max_step_height": 0.2,
+    "measure_heights": true,
+    "measured_points_x": [
+      -0.8,
+      -0.7,
+      -0.6,
+      -0.5,
+      -0.4,
+      -0.3,
+      -0.2,
+      -0.1,
+      0.0,
+      0.1,
+      0.2,
+      0.3,
+      0.4,
+      0.5,
+      0.6,
+      0.7,
+      0.8
+    ],
+    "measured_points_y": [
+      -0.5,
+      -0.4,
+      -0.3,
+      -0.2,
+      -0.1,
+      0.0,
+      0.1,
+      0.2,
+      0.3,
+      0.4,
+      0.5
+    ],
+    "mesh_type": "trimesh",
+    "min_discrete_obstacle_height": 0.05,
+    "min_step_height": 0.05,
+    "num_cols": 20,
+    "num_rows": 7,
+    "num_sub_terrains": 140,
+    "required_stair_steps": [
+      3,
+      4,
+      6,
+      7,
+      8,
+      9,
+      9
+    ],
+    "restitution": 0.0,
+    "round_stair_heights": true,
+    "selected": false,
+    "slope_treshold": 0.75,
+    "stair_course": true,
+    "static_friction": 1.0,
+    "terrain_kwargs": null,
+    "terrain_length": 8.0,
+    "terrain_proportions": [
+      0.05,
+      0.05,
+      0.35,
+      0.3,
+      0.15,
+      0.0,
+      0.0,
+      0.0,
+      0.05,
+      0.05,
+      0.0,
+      0.0
+    ],
+    "terrain_width": 8.0,
+    "vertical_scale": 0.005
+  },
+  "viewer": {
+    "lookat": [
+      11.0,
+      5,
+      3.0
+    ],
+    "pos": [
+      10,
+      0,
+      6
+    ],
+    "ref_env": 0
+  }
+}

@@ -104,6 +104,9 @@ class RuntimeScene:
                 )
             if self.adapter is not None:
                 self.adapter.bind_and_validate(self.model)
+            profile = getattr(self.adapter, "pd_gain_profile", None)
+            if profile is not None:
+                self.runtime_config.setdefault("runtime_ui", {})["pd_gains"] = profile
             self.runtime = RuntimeControl(
                 self.runtime_config,
                 map_names=self.map_specs,

@@ -5,12 +5,60 @@ from dataclasses import dataclass
 import hashlib
 import math
 import os
+import struct
+import tempfile
 from pathlib import Path
 import xml.etree.ElementTree as ET
 
 
 SUPPORTED_JOINTS = {"fixed", "revolute", "continuous", "prismatic"}
 MUJOCO_MESH_SUFFIXES = {".obj", ".stl", ".msh"}
+
+
+def _stl_requires_conversion(path):
+    with path.open('rb') as stream:
+        header = stream.read(84)
+    if len(header) >= 84:
+        count = struct.unpack('<I', header[80:84])[0]
+        if path.stat().st_size == 84 + 50 * count:
+            return count < 1 or count > 200000
+    return True
+
+
+def _stl_to_obj(source, destination):
+    """Preserve STL triangles while bypassing MuJoCo's STL reader limits."""
+    import numpy as np
+
+    content = source.read_bytes()
+    count = struct.unpack('<I', content[80:84])[0] if len(content) >= 84 else 0
+    if len(content) >= 84 and len(content) == 84 + 50 * count:
+        triangles = np.frombuffer(content, dtype=np.dtype([
+            ('normal', '<f4', (3,)), ('vertices', '<f4', (3, 3)), ('attribute', '<u2'),
+        ]), count=count, offset=84)['vertices'].reshape(-1, 3)
+    else:
+        try:
+            lines = content.decode('ascii').splitlines()
+            coordinates = [line.split()[1:] for line in lines if line.strip().lower().startswith('vertex ')]
+            triangles = np.asarray(coordinates, dtype=np.float64)
+        except (UnicodeError, ValueError) as error:
+            raise ValueError('STL 文件损坏或格式不支持: %s' % source) from error
+        if triangles.ndim != 2 or triangles.shape[1] != 3:
+            raise ValueError('STL 顶点格式错误: %s' % source)
+    if len(triangles) == 0 or len(triangles) % 3 or not np.isfinite(triangles).all():
+        raise ValueError('STL 三角面为空、缺失或含无效数值: %s' % source)
+    vertices, indices = np.unique(triangles, axis=0, return_inverse=True)
+    destination.parent.mkdir(parents=True, exist_ok=True)
+    descriptor, temporary = tempfile.mkstemp(prefix='.stl-convert-', suffix='.obj', dir=str(destination.parent))
+    try:
+        with os.fdopen(descriptor, 'w', encoding='ascii') as output:
+            for vertex in vertices:
+                output.write('v %.9g %.9g %.9g\n' % tuple(vertex))
+            for face in indices.reshape(-1, 3) + 1:
+                output.write('f %d %d %d\n' % tuple(face))
+        os.replace(temporary, str(destination))
+    finally:
+        if os.path.exists(temporary):
+            os.unlink(temporary)
 
 
 def _floats(text, count, label):
@@ -276,10 +324,11 @@ class UrdfConverter:
         converted = {}
         for key, item in self.mesh_assets.items():
             suffix = item.path.suffix.lower()
-            if suffix in MUJOCO_MESH_SUFFIXES:
+            stl_conversion = suffix == '.stl' and _stl_requires_conversion(item.path)
+            if suffix in MUJOCO_MESH_SUFFIXES and not stl_conversion:
                 converted[key] = item
                 continue
-            if suffix != ".dae":
+            if suffix != ".dae" and not stl_conversion:
                 raise ValueError(
                     "MuJoCo does not support mesh format %s: %s; use OBJ/STL/MSH"
                     % (suffix or "<none>", item.path)
@@ -288,7 +337,10 @@ class UrdfConverter:
             destination = destination_dir / ("%s_%s.obj" % (_safe_name(item.path.stem), digest))
             # The content hash in the filename makes this cache safe across edits.
             if not destination.is_file():
-                _collada_to_obj(item.path, destination)
+                if stl_conversion:
+                    _stl_to_obj(item.path, destination)
+                else:
+                    _collada_to_obj(item.path, destination)
             converted[key] = MeshAsset(item.name, destination, item.scale)
         self.mesh_assets = converted
 

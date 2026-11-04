@@ -10,10 +10,23 @@ from runtime_control.scene_editor import (
     DEFAULT_DOG_XML,
     SceneEditorServer,
     build_scene_editor_html,
+    resolve_spawn_surface,
 )
 
 
 class SceneEditorTests(unittest.TestCase):
+    def test_spawn_surface_follows_actual_geometry(self):
+        from runtime_control import ObstacleSpec
+        scene = SceneSpec(obstacles=[ObstacleSpec('platform', params={'height': 1})])
+        self.assertAlmostEqual(resolve_spawn_surface(scene)['position'][2], 1.45)
+        scene.spawn_position = (3, 0, .45)
+        self.assertAlmostEqual(resolve_spawn_surface(scene, .5)['position'][2], .5)
+        scene.obstacles = [ObstacleSpec('stairs', params={'count': 3, 'run': .4, 'rise': .2})]
+        scene.spawn_position = (.6, 0, .45)
+        self.assertAlmostEqual(resolve_spawn_surface(scene)['height'], .4)
+        with self.assertRaises(ValueError):
+            resolve_spawn_surface(scene, -1)
+
     def test_default_demo_is_packaged_next_to_runtime_control(self):
         self.assertTrue(DEFAULT_DOG_PLAYER.is_file())
         self.assertTrue(DEFAULT_DOG_POLICY.is_file())
@@ -34,6 +47,8 @@ class SceneEditorTests(unittest.TestCase):
         self.assertIn("出生点编辑", page)
         self.assertIn("路线编辑", page)
         self.assertIn("/api/obstacle-plugins", page)
+        self.assertIn('id="headingDial"', page)
+        self.assertIn('/api/spawn-surface', page)
         self.assertNotIn("用 W1W + ONNX", page)
 
     def test_server_exports_scene(self):

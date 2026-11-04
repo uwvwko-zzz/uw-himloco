@@ -1,0 +1,6 @@
+{
+  "server": "192.168.31.168",
+  "training_run": "/home/z/w1w-himloco-20261017/himloco_wu/logs/w1w_rough/Oct18_16-59-13_landed_stair_course_from_zero",
+  "checkpoint": "model_10000.pt",
+  "sha256": "18cfcfea1ffeae4dc9467b12d978047ee92d7bd9f2777052b493292c27ddebc9"
+}

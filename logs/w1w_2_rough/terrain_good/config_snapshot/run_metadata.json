@@ -1,0 +1,33 @@
+{
+  "arguments": {
+    "checkpoint": null,
+    "compute_device_id": 0,
+    "experiment_name": null,
+    "flex": false,
+    "graphics_device_id": 0,
+    "headless": true,
+    "horovod": false,
+    "load_run": null,
+    "max_iterations": 10000,
+    "num_envs": 4096,
+    "num_threads": 0,
+    "physics_engine": "SimType.SIM_PHYSX",
+    "physx": false,
+    "pipeline": "gpu",
+    "resume": false,
+    "rl_device": "cuda:0",
+    "run_name": "landed_stair_course_from_zero",
+    "seed": null,
+    "sim_device": "cuda:0",
+    "sim_device_type": "cuda",
+    "slices": 0,
+    "subscenes": 0,
+    "task": "w1w",
+    "use_gpu": true,
+    "use_gpu_pipeline": true
+  },
+  "command": "/home/z/w1w-himloco-20261017/run_logs/landed_course_from_zero_20261018/train_fresh.py --task w1w --num_envs 4096 --max_iterations 10000 --run_name landed_stair_course_from_zero --headless",
+  "created_at": "2026-10-18T16:59:15.375384+08:00",
+  "resume_from": null,
+  "task": "w1w"
+}

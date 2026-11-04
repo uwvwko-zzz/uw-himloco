@@ -1,0 +1,1 @@
+/home/z/w1w-himloco-20261017/run_logs/landed_course_from_zero_20261018/train_fresh.py --task w1w --num_envs 4096 --max_iterations 10000 --run_name landed_stair_course_from_zero --headless

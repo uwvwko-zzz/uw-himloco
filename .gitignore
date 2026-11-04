@@ -1,4 +1,23 @@
-logs/
 licenses/
 __pycache__/
 *.py[cod]
+
+# Only the W1W robot resources are included in the repository.
+/resources/*
+!/resources/robots/
+/resources/robots/*
+!/resources/robots/w1w_urdf1/
+
+# Local YQZ tasks, tools, and trained runs.
+/legged_gym/envs/yqz_000/
+/legged_gym/envs/yqz_high/
+/legged_gym/envs/local_tasks.py
+/legged_gym/scripts/yqz_high/
+/mujoco/yqz_000/
+/mujoco/yqz_high/
+/logs/yqz_high_rough/
+/logs/yqz_high/
+/logs/yqz_rough/
+
+# Local original experiment snapshot; w1w_2 is the integrated task.
+/legged_gym/envs/w1w/other/

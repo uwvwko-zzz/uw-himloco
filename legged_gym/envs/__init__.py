@@ -34,8 +34,7 @@ from .base.legged_robot import LeggedRobot
 
 
 from legged_gym.envs.w1w import WheeledLeggedRobot, W1WRoughCfg, W1WRoughCfgPPO
-from legged_gym.envs.yqz_000 import YQZ000RoughCfg, YQZ000RoughCfgPPO
-from legged_gym.envs.yqz_high import YQZHighRobot, YQZHighCfg, YQZHighCfgPPO
+from legged_gym.envs.w1w_2 import W1W2Robot, W1W2RoughCfg, W1W2RoughCfgPPO
 
 import os
 
@@ -45,8 +44,9 @@ task_registry.register(
     "w1w", WheeledLeggedRobot, W1WRoughCfg(), W1WRoughCfgPPO()
 )
 task_registry.register(
-    "yqz_000", WheeledLeggedRobot, YQZ000RoughCfg(), YQZ000RoughCfgPPO()
+    "w1w_2", W1W2Robot, W1W2RoughCfg(), W1W2RoughCfgPPO()
 )
-task_registry.register(
-    "yqz_high", YQZHighRobot, YQZHighCfg(), YQZHighCfgPPO()
-)
+
+# Optional local task registrations are kept outside the published repository.
+if os.path.isfile(os.path.join(os.path.dirname(__file__), "local_tasks.py")):
+    from . import local_tasks  # noqa: F401
