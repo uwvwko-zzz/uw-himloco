@@ -2,6 +2,9 @@ licenses/
 __pycache__/
 *.py[cod]
 
+# Local demo videos; README uses GitHub-hosted attachments.
+/assert/
+
 # Only the W1W robot resources are included in the repository.
 /resources/*
 !/resources/robots/

@@ -26,17 +26,11 @@ cd uw-himloco
 
 ### W1W
 
-[![W1W 演示画面](assert/w1w_1_preview.gif)](assert/w1w_1.mp4)
-
-[观看原视频](assert/w1w_1.mp4)
+https://github.com/user-attachments/assets/0cc8ab3f-d549-4a2e-bc93-ea8f24fb6906
 
 ### W1W_2
 
-[![W1W_2 演示画面](assert/w1w_2_preview.gif)](assert/w1w_2.mp4)
-
-[观看原视频](assert/w1w_2.mp4)
-
-上方为无声动态演示，点击画面或链接可查看原视频。
+https://github.com/user-attachments/assets/c48e70c2-98b9-4885-b998-0252127313b1
 
 ## 安装环境
 
